@@ -256,7 +256,9 @@ This file has no Flutter or database imports, which makes it easy to unit test.
 
 ### `data/tables.dart`: the schema
 
-Ten Drift `Table` classes that match `DATABASE_SCHEMA.md` column for column:
+Ten Drift `Table` classes that match `DATABASE_SCHEMA.md` column for column
+(plus `AppSettings`, a key/value table for preferences and the profile, added in
+schema v2):
 `Semesters`, `Courses`, `TimetableSessions`, `Assignments`, `ChecklistItems`,
 `Projects`, `ProjectPhases`, `ProjectTasks`, `Exams`, `Events`.
 
@@ -424,13 +426,18 @@ project phases, exams and events · filter by type and by course · tapping an i
 its course tab or the event · events: add / edit / delete with category, location,
 organizer and reminder flag, plus an all-events list (upcoming / past)
 
+**Phase 5 — Profile & saved settings ✅**
+Student profile (name, student number, major, faculty; initials avatar) · dashboard
+greets by first name · theme and language saved in the database and loaded before
+the first frame (`main` → `initialSettingsProvider`) · schema v2 adds the
+`app_settings` key/value table, with an upgrade step for existing installs
+
 **Next phases**
 
 - [ ] Local notifications and reminders (rescheduled when a deadline changes, cancelled when an item is completed)
 - [ ] Semester management (archive, history) and onboarding
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
 - [ ] Bundle the design's fonts (B Nazanin for Persian, Inter for English)
-- [ ] Save theme and language settings across restarts
 - [ ] Jalali date picker
 
 ---

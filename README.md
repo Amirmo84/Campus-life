@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-71%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-84%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -61,9 +61,13 @@ project phases, exams and events.
 **🎉 Events** — seminars, workshops, cultural and personal events with category,
 location, organizer and a reminder flag.
 
+**👤 Profile** — name, student number, major and faculty; the dashboard greets you
+by name.
+
 **🌐 Persian & English** — Persian (right-to-left, Jalali dates, Persian digits) is
 the default; English (left-to-right, Gregorian) is one tap away. **Light and dark
-themes** follow the design file's tokens.
+themes** follow the design file's tokens. Theme and language are remembered and
+applied before the first frame.
 
 ### Assignment status — computed, never stored
 
@@ -99,7 +103,7 @@ themes** follow the design file's tokens.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   71 unit, database and widget tests
+│   ├── test/                          #   84 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -149,6 +153,7 @@ flutter test --timeout 30s
 | `calendar_test` | Jalali/Gregorian month grids, agenda building and filters, calendar screen |
 | `course_details_test` | every Course Details tab in Persian and English |
 | `form_layout_test` | every form sheet fits 411dp and 360dp phones, in both languages |
+| `profile_test` | v1 → v2 database upgrade, saved settings, profile screen |
 
 ### Regenerating the screenshots
 
@@ -182,7 +187,7 @@ On an unrestricted network none of this is needed.
 - [x] Weekly timetable with clash detection
 - [x] Academic calendar (month / week) and events
 - [x] Persian (RTL, Jalali) and English, light and dark themes
-- [ ] Profile, and remembering theme / language across restarts
+- [x] Profile, and remembering theme / language across restarts
 - [ ] Semester management — archive, history, end-of-term flow
 - [ ] Local notifications and reminders
 - [ ] Onboarding

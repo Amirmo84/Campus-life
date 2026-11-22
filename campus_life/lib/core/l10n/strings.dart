@@ -249,6 +249,32 @@ class S {
     _ => _t('سایر', 'Other'),
   };
 
+  // Profile
+  String get profileTitle => _t('پروفایل دانشجو', 'Student profile');
+  String get profileSubtitle =>
+      _t('حساب کاربری و تنظیمات', 'Account & settings');
+  String get editProfile => _t('ویرایش پروفایل', 'Edit profile');
+  String get addYourDetails =>
+      _t('اطلاعات خود را وارد کنید', 'Add your details');
+  String get addYourDetailsHint => _t(
+    'نام، شماره دانشجویی و رشته‌تان را ثبت کنید',
+    'Your name, student number and major',
+  );
+  String get fullName => _t('نام و نام خانوادگی', 'Full name');
+  String get studentNumber => _t('شماره دانشجویی', 'Student number');
+  String get major => _t('رشته', 'Major');
+  String get faculty => _t('دانشکده', 'Faculty');
+  String studentNumberLine(String n) =>
+      _t('شماره دانشجویی: $n', 'Student no. $n');
+  String gpaLine(String gpa) => _t('معدل $gpa', 'GPA $gpa');
+  String get appearance => _t('ظاهر', 'Appearance');
+  String helloName(String name) => _t('سلام، $name', 'Hello, $name');
+  String get storedLocally => _t(
+    'همه اطلاعات فقط روی همین دستگاه ذخیره می‌شود؛ بدون سرور و بدون ردیابی.',
+    'Everything stays on this device — no server, no tracking.',
+  );
+  String get appVersion => _t('CampusLife نسخه ۱.۰.۰', 'CampusLife v1.0.0');
+
   String status(AssignmentStatus s) => switch (s) {
     AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),
     AssignmentStatus.inProgress => _t('در حال انجام', 'In progress'),

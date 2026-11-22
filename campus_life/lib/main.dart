@@ -3,11 +3,25 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/database.dart';
 import 'providers.dart';
 import 'ui/shell.dart';
 
-void main() {
-  runApp(const ProviderScope(child: CampusLifeApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Open the database and read settings before the first frame, so the app
+  // starts directly in the saved theme and language (no flash of defaults).
+  final db = AppDatabase();
+  final settings = await db.getAllSettings();
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue(settings),
+      ],
+      child: const CampusLifeApp(),
+    ),
+  );
 }
 
 class CampusLifeApp extends ConsumerWidget {

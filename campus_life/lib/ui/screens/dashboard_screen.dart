@@ -89,6 +89,7 @@ class _DashboardBody extends ConsumerWidget {
     final sessions = ref.watch(sessionsProvider).value ?? const [];
     final assignments = ref.watch(assignmentsProvider).value ?? const [];
     final exams = ref.watch(examsProvider).value ?? const [];
+    final firstName = ref.watch(profileProvider).value?.firstName;
 
     final today = Dates.persianWeekday(now);
     final todaySessions = sessions
@@ -109,7 +110,7 @@ class _DashboardBody extends ConsumerWidget {
       ),
       children: [
         Text(
-          s.hello,
+          firstName == null ? s.hello : s.helloName(firstName),
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),

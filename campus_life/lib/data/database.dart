@@ -9,6 +9,16 @@ export 'tables.dart';
 part 'database.g.dart';
 
 /// A timetable session together with its course.
+/// Keys used in the `app_settings` table.
+abstract final class SettingKeys {
+  static const themeMode = 'theme_mode'; // light | dark | system
+  static const locale = 'locale'; // fa | en
+  static const name = 'profile.name';
+  static const studentNumber = 'profile.student_number';
+  static const major = 'profile.major';
+  static const faculty = 'profile.faculty';
+}
+
 typedef SessionWithCourse = ({TimetableSession session, Course course});
 
 /// Converts a session into the shape used by the pure timetable rules.
@@ -86,6 +96,7 @@ class ProjectView {
     ProjectTasks,
     Exams,
     Events,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -93,15 +104,46 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'campuslife'));
 
   @override
-  int get schemaVersion => 1;
+  /// v1: the 10 tables of DATABASE_SCHEMA.md.
+  /// v2: + app_settings (preferences and student profile).
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(appSettings);
+    },
     beforeOpen: (details) async {
       // Required for ON DELETE CASCADE to work in SQLite.
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  // ───────────────────────── Settings & profile ─────────────────────────
+
+  Future<Map<String, String>> getAllSettings() async => {
+    for (final row in await select(appSettings).get()) row.key: row.value,
+  };
+
+  Stream<Map<String, String>> watchAllSettings() =>
+      select(appSettings)
+          .watch()
+          .map((rows) => {for (final row in rows) row.key: row.value});
+
+  /// Saves a setting; `null` removes it.
+  Future<void> setSetting(String key, String? value) => value == null
+      ? (delete(appSettings)..where((s) => s.key.equals(key))).go()
+      : into(appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(key: key, value: value),
+        );
+
+  Future<void> setSettings(Map<String, String?> values) =>
+      transaction(() async {
+        for (final e in values.entries) {
+          await setSetting(e.key, e.value);
+        }
+      });
 
   // ───────────────────────── Semesters ─────────────────────────
 

@@ -49,12 +49,24 @@ final eventsProvider = StreamProvider<List<Event>>(
 );
 
 // ───────────────────────── Settings ─────────────────────────
-// TODO: persist these (shared_preferences) — currently reset on restart.
+
+/// Settings read from the database before the first frame (see `main`), so
+/// the app starts in the saved theme and language. Empty in tests.
+final initialSettingsProvider = Provider<Map<String, String>>((_) => const {});
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
-  void set(ThemeMode mode) => state = mode;
+  ThemeMode build() =>
+      switch (ref.read(initialSettingsProvider)[SettingKeys.themeMode]) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      };
+
+  void set(ThemeMode mode) {
+    state = mode;
+    ref.read(databaseProvider).setSetting(SettingKeys.themeMode, mode.name);
+  }
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
@@ -63,12 +75,74 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
 
 class LocaleNotifier extends Notifier<Locale> {
   @override
-  Locale build() => const Locale('fa');
-  void set(Locale locale) => state = locale;
+  Locale build() =>
+      Locale(ref.read(initialSettingsProvider)[SettingKeys.locale] ?? 'fa');
+
+  void set(Locale locale) {
+    state = locale;
+    ref
+        .read(databaseProvider)
+        .setSetting(SettingKeys.locale, locale.languageCode);
+  }
 }
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
+);
+
+// ───────────────────────── Profile ─────────────────────────
+
+class StudentProfile {
+  const StudentProfile({
+    this.name,
+    this.studentNumber,
+    this.major,
+    this.faculty,
+  });
+
+  factory StudentProfile.fromSettings(Map<String, String> s) => StudentProfile(
+    name: s[SettingKeys.name],
+    studentNumber: s[SettingKeys.studentNumber],
+    major: s[SettingKeys.major],
+    faculty: s[SettingKeys.faculty],
+  );
+
+  final String? name;
+  final String? studentNumber;
+  final String? major;
+  final String? faculty;
+
+  bool get isEmpty =>
+      name == null && studentNumber == null && major == null && faculty == null;
+
+  /// "Hossein" from "Hossein Ahmadi" — for the dashboard greeting.
+  String? get firstName => name?.trim().split(RegExp(r'\s+')).first;
+
+  /// Up to two initials for the avatar: "Hossein Ahmadi" → "HA".
+  String get initials {
+    final parts = (name ?? '').trim().split(RegExp(r'\s+'))
+      ..removeWhere((p) => p.isEmpty);
+    if (parts.isEmpty) return '';
+    final letters = [for (final p in parts.take(2)) p.characters.first];
+    // Persian letters would join into one glyph; a zero-width non-joiner
+    // keeps them as separate letters.
+    final isLatin = RegExp(r'^[A-Za-z]').hasMatch(letters.first);
+    return letters.join(isLatin ? '' : '\u200c').toUpperCase();
+  }
+
+  Map<String, String?> toSettings() => {
+    SettingKeys.name: name,
+    SettingKeys.studentNumber: studentNumber,
+    SettingKeys.major: major,
+    SettingKeys.faculty: faculty,
+  };
+}
+
+final profileProvider = StreamProvider<StudentProfile>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchAllSettings()
+      .map(StudentProfile.fromSettings),
 );
 
 // ───────────────────────── Per-course (Course Details) ─────────────────────────

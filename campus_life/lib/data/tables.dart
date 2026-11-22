@@ -138,3 +138,14 @@ class Events extends Table {
   BoolColumn get hasReminder => boolean().withDefault(const Constant(false))();
   TextColumn get organizer => text().nullable()();
 }
+
+/// App settings and the student profile as key/value pairs (schema v2).
+/// Not part of DATABASE_SCHEMA.md §2 — it holds preferences, not
+/// academic data. Keys: see `SettingKeys` in database.dart.
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}

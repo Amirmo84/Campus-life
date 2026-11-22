@@ -5,6 +5,7 @@ import 'package:campus_life/ui/screens/course_details/exams_tab.dart';
 import 'package:campus_life/ui/screens/course_details/projects_tab.dart';
 import 'package:campus_life/ui/screens/course_form_sheet.dart';
 import 'package:campus_life/ui/screens/events/event_form_sheet.dart';
+import 'package:campus_life/ui/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,7 @@ void main() {
     'phase': const PhaseFormSheet(projectId: 1),
     'exam': const ExamFormSheet(courseId: 1),
     'event': const EventFormSheet(),
+    'profile': const ProfileFormSheet(),
   };
 
   // Physical pixels + density -> logical width.
