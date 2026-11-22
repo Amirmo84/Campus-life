@@ -1,0 +1,38 @@
+# ── Repository-wide ────────────────────────────────────────────────────────
+# Flutter build output, caches and platform files are ignored by the app's own
+# ignore files: campus_life/.gitignore, campus_life/android/.gitignore and
+# campus_life/ios/.gitignore.
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors / IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*~
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Flutter / Dart (also covered in campus_life/.gitignore — repeated here so
+# nothing slips in if the app folder is moved or renamed)
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# Secrets — never commit signing keys or machine-local settings
+local.properties
+key.properties
+*.keystore
+*.jks
+.env

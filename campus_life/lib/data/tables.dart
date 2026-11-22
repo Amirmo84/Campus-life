@@ -1,0 +1,140 @@
+// ignore_for_file: recursive_getters
+import 'package:drift/drift.dart';
+
+/// Stores [DateTime] as a Unix epoch **millisecond** INTEGER, as required by
+/// DATABASE_SCHEMA.md (Drift's default would be seconds).
+class EpochMsConverter extends TypeConverter<DateTime, int> {
+  const EpochMsConverter();
+  @override
+  DateTime fromSql(int fromDb) => DateTime.fromMillisecondsSinceEpoch(fromDb);
+  @override
+  int toSql(DateTime value) => value.millisecondsSinceEpoch;
+}
+
+const epochMs = EpochMsConverter();
+
+// 2.1
+class Semesters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  IntColumn get startDate => integer().map(epochMs)();
+  IntColumn get endDate => integer().map(epochMs)();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  RealColumn get gpa => real().nullable()();
+  IntColumn get totalCredits => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer().map(epochMs)();
+}
+
+// 2.2
+class Courses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get semesterId =>
+      integer().references(Semesters, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get code => text()();
+  TextColumn get instructor => text()();
+  IntColumn get credits => integer()
+      .withDefault(const Constant(3))
+      .check(credits.isBetweenValues(1, 6))();
+  TextColumn get colorHex => text()();
+  TextColumn get defaultRoom => text().nullable()();
+  IntColumn get createdAt => integer().map(epochMs)();
+}
+
+// 2.3
+class TimetableSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId =>
+      integer().references(Courses, #id, onDelete: KeyAction.cascade)();
+
+  /// 1 = Saturday … 7 = Friday (Persian week).
+  IntColumn get dayOfWeek => integer().check(dayOfWeek.isBetweenValues(1, 7))();
+  TextColumn get startTime => text()(); // "08:00"
+  TextColumn get endTime => text()(); // "10:00"
+  TextColumn get classroom => text()();
+  BoolColumn get repeatWeekly => boolean().withDefault(const Constant(true))();
+}
+
+// 2.4
+class Assignments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId =>
+      integer().references(Courses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get originalDeadline => integer().map(epochMs)();
+  IntColumn get extendedDeadline => integer().nullable().map(epochMs)();
+  TextColumn get extensionReason => text().nullable()();
+  BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer().map(epochMs)();
+}
+
+// 2.5
+class ChecklistItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get assignmentId =>
+      integer().references(Assignments, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+}
+
+// 2.6
+class Projects extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId =>
+      integer().references(Courses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get createdAt => integer().map(epochMs)();
+}
+
+// 2.7
+class ProjectPhases extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get projectId =>
+      integer().references(Projects, #id, onDelete: KeyAction.cascade)();
+  IntColumn get phaseNumber => integer()();
+  TextColumn get title => text()();
+  IntColumn get deadline => integer().map(epochMs)();
+  BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+}
+
+// 2.8
+class ProjectTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get phaseId =>
+      integer().references(ProjectPhases, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+}
+
+// 2.9
+class Exams extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId =>
+      integer().references(Courses, #id, onDelete: KeyAction.cascade)();
+
+  /// 'midterm' | 'final' | 'quiz'
+  TextColumn get examType => text()();
+  IntColumn get examDate => integer().map(epochMs)();
+  TextColumn get classroom => text()();
+  TextColumn get seatNumber => text().nullable()();
+  TextColumn get topics => text().nullable()();
+  IntColumn get prepPercent => integer()
+      .withDefault(const Constant(0))
+      .check(prepPercent.isBetweenValues(0, 100))();
+}
+
+// 2.10
+class Events extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+
+  /// 'academic' | 'workshop' | 'seminar' | 'cultural' | 'sports' | 'personal' | 'other'
+  TextColumn get category => text()();
+  IntColumn get eventDate => integer().map(epochMs)();
+  TextColumn get location => text()();
+  BoolColumn get hasReminder => boolean().withDefault(const Constant(false))();
+  TextColumn get organizer => text().nullable()();
+}

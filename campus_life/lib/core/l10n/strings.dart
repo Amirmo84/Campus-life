@@ -1,0 +1,266 @@
+import 'package:flutter/widgets.dart';
+
+import '../../domain/assignment_status.dart';
+
+/// Lightweight two-language string table. Persian (fa, RTL) is the default;
+/// English (en, LTR) is the secondary language (Product Overview §10).
+class S {
+  const S._(this.isFa);
+  final bool isFa;
+
+  static S of(BuildContext context) =>
+      S._(Localizations.localeOf(context).languageCode == 'fa');
+
+  String _t(String fa, String en) => isFa ? fa : en;
+
+  // Navigation
+  String get navHome => _t('خانه', 'Home');
+  String get navTimetable => _t('برنامه', 'Timetable');
+  String get navCourses => _t('دروس', 'Courses');
+  String get navCalendar => _t('تقویم', 'Calendar');
+  String get navProfile => _t('پروفایل', 'Profile');
+
+  // Dashboard
+  String get hello => _t('سلام', 'Hello');
+  String get gpa => _t('معدل', 'GPA');
+  String get currentCredits => _t('واحدهای جاری', 'Credits');
+  String get activeAssignments => _t('تمرین‌های فعال', 'Active tasks');
+  String get todayClasses => _t('کلاس‌های امروز', "Today's classes");
+  String get noClassesToday => _t('امروز کلاسی ندارید', 'No classes today');
+  String get deadlines => _t('مهلت‌ها و تکالیف', 'Deadlines & assignments');
+  String get noDeadlines =>
+      _t('تکلیف فعالی ثبت نشده است', 'No active assignments');
+  String get upcomingExams => _t('امتحانات پیش‌رو', 'Upcoming exams');
+  String get noExams => _t('امتحانی در پیش نیست', 'No upcoming exams');
+  String get seeAll => _t('همه', 'See all');
+  String credits(int n) => _t('$n واحد', '$n credits');
+  String tasks(int n) => _t('$n تمرین', '$n tasks');
+  String progress(int done, int total) =>
+      _t('پیشرفت: $done از $total', 'Progress: $done of $total');
+  String daysLeft(int n) =>
+      n <= 0 ? _t('امروز', 'Today') : _t('$n روز مانده', '$n days left');
+
+  // Empty state / semester
+  String get welcomeTitle =>
+      _t('به CampusLife خوش آمدید', 'Welcome to CampusLife');
+  String get welcomeBody => _t(
+    'برای شروع، نیم‌سال تحصیلی فعلی خود را ایجاد کنید. سپس دروس و برنامه هفتگی را اضافه کنید.',
+    'Start by creating your current semester, then add your courses and weekly schedule.',
+  );
+  String get createSemester => _t('ایجاد نیم‌سال', 'Create semester');
+  String get semesterTitle => _t('عنوان نیم‌سال', 'Semester title');
+  String get semesterTitleHint =>
+      _t('مثلاً نیم‌سال اول ۱۴۰۵-۱۴۰۶', 'e.g. Fall 2026');
+  String get startDate => _t('تاریخ شروع', 'Start date');
+  String get endDate => _t('تاریخ پایان', 'End date');
+
+  // Courses
+  String get courses => _t('دروس', 'Courses');
+  String get addCourse => _t('افزودن درس', 'Add course');
+  String get noCourses => _t('هنوز درسی اضافه نشده است', 'No courses yet');
+  String get courseTitle => _t('نام درس', 'Course title');
+  String get courseCode => _t('کد درس', 'Course code');
+  String get instructor => _t('استاد', 'Instructor');
+  String get room => _t('کلاس پیش‌فرض', 'Default room');
+  String get creditsLabel => _t('تعداد واحد', 'Credits');
+  String get color => _t('رنگ', 'Color');
+  String get required => _t('الزامی', 'Required');
+
+  // Common
+  String get save => _t('ذخیره', 'Save');
+  String get cancel => _t('انصراف', 'Cancel');
+
+  // Profile / settings
+  String get settings => _t('تنظیمات', 'Settings');
+  String get theme => _t('پوسته ظاهری', 'Theme');
+  String get themeLight => _t('روشن', 'Light');
+  String get themeDark => _t('تاریک', 'Dark');
+  String get themeSystem => _t('سیستم', 'System');
+  String get language => _t('زبان و تقویم', 'Language & calendar');
+
+  // Common actions
+  String get edit => _t('ویرایش', 'Edit');
+  String get delete => _t('حذف', 'Delete');
+  String get add => _t('افزودن', 'Add');
+  String get pickDate => _t('انتخاب تاریخ', 'Pick date');
+  String get optional => _t('اختیاری', 'Optional');
+  String deleteConfirm(String name) => _t(
+    '«$name» حذف شود؟ این کار قابل بازگشت نیست.',
+    'Delete "$name"? This cannot be undone.',
+  );
+
+  // Course details
+  String get tabOverview => _t('نمای کلی', 'Overview');
+  String get tabAssignments => _t('تمرین‌ها', 'Assignments');
+  String get tabProjects => _t('پروژه‌ها', 'Projects');
+  String get tabExams => _t('آزمون‌ها', 'Exams');
+  String get editCourse => _t('ویرایش درس', 'Edit course');
+  String get deleteCourse => _t('حذف درس', 'Delete course');
+  String get courseInfo => _t('اطلاعات درس', 'Course info');
+  String get weeklySessions => _t('جلسات هفتگی', 'Weekly sessions');
+  String get noSessionsForCourse =>
+      _t('جلسه‌ای برای این درس ثبت نشده است', 'No sessions for this course');
+  String get summary => _t('خلاصه فعالیت‌ها', 'Activity summary');
+  String get nextExam => _t('آزمون بعدی', 'Next exam');
+  String activeOf(int active, int total) =>
+      _t('$active فعال از $total', '$active active of $total');
+
+  // Assignments
+  String get addAssignment => _t('افزودن تمرین', 'Add assignment');
+  String get editAssignment => _t('ویرایش تمرین', 'Edit assignment');
+  String get assignmentTitle => _t('عنوان تمرین', 'Assignment title');
+  String get assignmentTitleHint =>
+      _t('مثلاً تمرین ۳: درخت‌های AVL', 'e.g. HW3: AVL trees');
+  String get description => _t('توضیحات', 'Description');
+  String get deadline => _t('مهلت تحویل', 'Deadline');
+  String get noAssignments =>
+      _t('هنوز تمرینی برای این درس ثبت نشده است', 'No assignments yet');
+  String officialDeadline(String date) =>
+      _t('مهلت رسمی: $date', 'Official deadline: $date');
+  String extendedUntil(String date) =>
+      _t('تمدید تا $date', 'Extended until $date');
+  String checklistHeader(int done, int total) =>
+      _t('چک‌لیست سوالات ($done از $total):', 'Checklist ($done of $total):');
+  String get checklistInitialHint => _t(
+    'سوالات یا مراحل، هر کدام در یک خط',
+    'Questions or steps, one per line',
+  );
+  String get addChecklistItem => _t('افزودن سوال', 'Add question');
+  String get markComplete => _t('تکمیل شد', 'Mark complete');
+  String get reopen => _t('بازگشایی', 'Reopen');
+
+  // Extend deadline sheet
+  String get extendDeadline => _t('تمدید مهلت', 'Extend deadline');
+  String get extendDeadlineTitle => _t('تمدید مهلت تحویل', 'Extend deadline');
+  String newDeadline(String date) =>
+      _t('مهلت جدید: $date', 'New deadline: $date');
+  String originalDeadline(String date) =>
+      _t('مهلت اولیه: $date', 'Original deadline: $date');
+  String get newDeadlineLabel => _t('مهلت جدید', 'New deadline');
+  String get extensionReason => _t('توضیحات', 'Reason');
+  String get extensionReasonHint =>
+      _t('مثلاً هماهنگی با استاد', 'e.g. agreed with the instructor');
+  String get submitExtension => _t('ثبت تمدید', 'Save extension');
+  String get newDeadlineMustBeLater => _t(
+    'مهلت جدید باید بعد از مهلت اولیه باشد',
+    'The new deadline must be after the original one',
+  );
+
+  // Projects
+  String get addProject => _t('افزودن پروژه', 'Add project');
+  String get editProject => _t('ویرایش پروژه', 'Edit project');
+  String get projectTitle => _t('عنوان پروژه', 'Project title');
+  String get noProjects =>
+      _t('هنوز پروژه‌ای برای این درس ثبت نشده است', 'No projects yet');
+  String get addPhase => _t('افزودن فاز', 'Add phase');
+  String get editPhase => _t('ویرایش فاز', 'Edit phase');
+  String get phaseTitle => _t('عنوان فاز', 'Phase title');
+  String phaseN(int n) => _t('فاز $n', 'Phase $n');
+  String get noPhases => _t('هنوز فازی تعریف نشده است', 'No phases yet');
+  String get addTask => _t('افزودن وظیفه', 'Add task');
+  String phasesProgress(int done, int total) =>
+      _t('$done از $total فاز تکمیل شده', '$done of $total phases done');
+  String tasksProgress(int done, int total) =>
+      _t('$done از $total وظیفه', '$done of $total tasks');
+  String get phaseDone => _t('فاز تکمیل شد', 'Phase done');
+
+  // Exams
+  String get addExam => _t('افزودن آزمون', 'Add exam');
+  String get editExam => _t('ویرایش آزمون', 'Edit exam');
+  String get examTypeLabel => _t('نوع ارزیابی', 'Type');
+  String get examDate => _t('تاریخ و ساعت', 'Date & time');
+  String get classroom => _t('محل برگزاری', 'Location');
+  String get seatNumber => _t('شماره صندلی', 'Seat number');
+  String get topics => _t('مباحث', 'Topics');
+  String get topicsHint => _t('با ویرگول جدا کنید', 'Separate with commas');
+  String get noExams2 =>
+      _t('هنوز آزمونی برای این درس ثبت نشده است', 'No exams yet');
+  String prep(int p) => _t('میزان آمادگی: $p٪', 'Preparation: $p%');
+  String seat(String n) => _t('صندلی $n', 'Seat $n');
+  String get past => _t('برگزار شده', 'Done');
+
+  // Timetable
+  String get timetableTitle => _t('برنامه هفتگی', 'Weekly timetable');
+  String get addSession => _t('افزودن جلسه', 'Add session');
+  String get editSession => _t('ویرایش جلسه', 'Edit session');
+  String get course => _t('درس', 'Course');
+  String get day => _t('روز', 'Day');
+  String get startTime => _t('شروع', 'Start');
+  String get endTime => _t('پایان', 'End');
+  String get repeatWeekly => _t('تکرار هفتگی', 'Repeats weekly');
+  String get noSessionsOnDay =>
+      _t('در این روز کلاسی ندارید', 'No classes on this day');
+  String get addCourseFirst =>
+      _t('ابتدا یک درس اضافه کنید', 'Add a course first');
+  String get noSemesterYet => _t(
+    'ابتدا نیم‌سال تحصیلی را از صفحه خانه ایجاد کنید',
+    'Create a semester from the Home tab first',
+  );
+  String nowLine(String time) => _t('زمان جاری $time', 'Now $time');
+  String get ongoing => _t('در حال برگزاری', 'In progress');
+  String get clash => _t('تداخل', 'Clash');
+  String clashWith(String course, String range) =>
+      _t('تداخل با $course ($range)', 'Clashes with $course ($range)');
+  String get endAfterStart => _t(
+    'ساعت پایان باید بعد از شروع باشد',
+    'End time must be after start time',
+  );
+  String get saveAnyway => _t('ذخیره با وجود تداخل', 'Save anyway');
+
+  // Calendar
+  String get calendarTitle => _t('تقویم دانشگاهی', 'Academic calendar');
+  String get monthView => _t('ماهانه', 'Month');
+  String get weekView => _t('هفتگی', 'Week');
+  String get today => _t('امروز', 'Today');
+  String agendaFor(String date) => _t('برنامه‌های $date', 'On $date');
+  String get nothingOnDay =>
+      _t('برنامه‌ای برای این روز ثبت نشده است', 'Nothing on this day');
+  String get allCourses => _t('همه دروس', 'All courses');
+  String get kindClass => _t('کلاس', 'Class');
+  String get kindAssignment => _t('تمرین', 'Assignment');
+  String get kindPhase => _t('فاز پروژه', 'Project phase');
+  String get kindExam => _t('آزمون', 'Exam');
+  String get kindEvent => _t('رویداد', 'Event');
+
+  // Events
+  String get events => _t('رویدادها', 'Events');
+  String get addEvent => _t('افزودن رویداد', 'Add event');
+  String get editEvent => _t('ویرایش رویداد', 'Edit event');
+  String get eventTitle => _t('عنوان رویداد', 'Event title');
+  String get eventTitleHint => _t('مثلاً سمینار هوش مصنوعی', 'e.g. AI seminar');
+  String get category => _t('دسته‌بندی', 'Category');
+  String get location => _t('مکان یا لینک', 'Location or link');
+  String get organizer => _t('برگزارکننده', 'Organizer');
+  String get reminder => _t('یادآور', 'Reminder');
+  String get reminderHint => _t(
+    'پیش از شروع رویداد اعلان دریافت کنید',
+    'Get a notification before it starts',
+  );
+  String get noEvents => _t('هنوز رویدادی ثبت نشده است', 'No events yet');
+  String get upcoming => _t('پیش‌رو', 'Upcoming');
+  String get pastEvents => _t('گذشته', 'Past');
+  String eventCategory(String c) => switch (c) {
+    'academic' => _t('علمی', 'Academic'),
+    'workshop' => _t('کارگاه', 'Workshop'),
+    'seminar' => _t('سمینار', 'Seminar'),
+    'cultural' => _t('فرهنگی', 'Cultural'),
+    'sports' => _t('ورزشی', 'Sports'),
+    'personal' => _t('شخصی', 'Personal'),
+    _ => _t('سایر', 'Other'),
+  };
+
+  String status(AssignmentStatus s) => switch (s) {
+    AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),
+    AssignmentStatus.inProgress => _t('در حال انجام', 'In progress'),
+    AssignmentStatus.extended => _t('تمدیدشده', 'Extended'),
+    AssignmentStatus.overdue => _t('دیرکرده', 'Overdue'),
+    AssignmentStatus.completed => _t('تکمیل‌شده', 'Completed'),
+  };
+
+  String examType(String type) => switch (type) {
+    'midterm' => _t('میان‌ترم', 'Midterm'),
+    'final' => _t('پایان‌ترم', 'Final'),
+    'quiz' => _t('کوییز', 'Quiz'),
+    _ => type,
+  };
+}
