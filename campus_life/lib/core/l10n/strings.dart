@@ -275,6 +275,45 @@ class S {
   );
   String get appVersion => _t('CampusLife نسخه ۱.۰.۰', 'CampusLife v1.0.0');
 
+  // Semester management
+  String get semesters => _t('مدیریت نیم‌سال‌ها', 'Semesters');
+  String get semestersSubtitle => _t('آرشیو و ترم جدید', 'Archive & new term');
+  String get currentSemester => _t('ترم جاری', 'Current');
+  String coursesCredits(int courses, int credits) =>
+      _t('$courses درس • $credits واحد', '$courses courses • $credits credits');
+  String get endSemester => _t('اتمام نیم‌سال', 'End semester');
+  String get endSemesterTitle =>
+      _t('اتمام نیم‌سال جاری؟', 'End the current semester?');
+  String get endSemesterBody => _t(
+    'دروس و نمرات این ترم در حافظه دستگاه آرشیو شده و ترم جدید آغاز می‌شود. فعالیت‌های ناتمام در آرشیو همین ترم می‌مانند.',
+    'This term\'s courses and grades are archived on this device and a new term begins. Unfinished work stays in the archive.',
+  );
+  String get archiveAndStart => _t('آرشیو و شروع', 'Archive & start');
+  String get finalGpa => _t('معدل نهایی (اختیاری)', 'Final GPA (optional)');
+  String get gpaRange => _t(
+    'معدل باید عددی بین ۰ تا ۲۰ باشد',
+    'GPA must be a number from 0 to 20',
+  );
+  String get previousSemesters => _t('ترم‌های پیشین', 'Previous semesters');
+  String get noArchivedSemesters =>
+      _t('هنوز ترمی آرشیو نشده است', 'No archived semesters yet');
+  String get newSemester => _t('ایجاد نیم‌سال جدید', 'Create new semester');
+  String get noActiveSemester =>
+      _t('نیم‌سال فعالی وجود ندارد', 'No active semester');
+  String get editSemester => _t('ویرایش نیم‌سال', 'Edit semester');
+  String get deleteSemester => _t('حذف نیم‌سال', 'Delete semester');
+  String get archived => _t('آرشیو شده', 'Archived');
+  String get gpaNotSet => _t('معدل ثبت نشده', 'No GPA');
+  String get gpaLabel => _t('معدل (اختیاری)', 'GPA (optional)');
+  String deleteSemesterConfirm(String title) => _t(
+    '«$title» و همه دروس و فعالیت‌هایش حذف شود؟ این کار قابل بازگشت نیست.',
+    'Delete "$title" with all its courses and activities? This cannot be undone.',
+  );
+  String get endMustBeAfterStart => _t(
+    'تاریخ پایان باید بعد از تاریخ شروع باشد',
+    'End date must be after the start date',
+  );
+
   String status(AssignmentStatus s) => switch (s) {
     AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),
     AssignmentStatus.inProgress => _t('در حال انجام', 'In progress'),

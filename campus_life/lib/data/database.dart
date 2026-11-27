@@ -181,10 +181,36 @@ class AppDatabase extends _$AppDatabase {
     );
   });
 
+  /// Archives a semester. A [gpa] is saved only when given, so archiving
+  /// never erases one that was entered earlier.
   Future<void> archiveSemester(int id, {double? gpa}) =>
       (update(semesters)..where((s) => s.id.equals(id))).write(
-        SemestersCompanion(isArchived: const Value(true), gpa: Value(gpa)),
+        SemestersCompanion(
+          isArchived: const Value(true),
+          gpa: gpa == null ? const Value.absent() : Value(gpa),
+        ),
       );
+
+  Future<void> updateSemester(Semester semester) =>
+      update(semesters).replace(semester);
+
+  /// Deletes a semester and — through ON DELETE CASCADE — all its courses,
+  /// sessions, assignments, projects and exams.
+  Future<void> deleteSemester(int id) =>
+      (delete(semesters)..where((s) => s.id.equals(id))).go();
+
+  /// Number of courses per semester id.
+  Stream<Map<int, int>> watchCourseCounts() {
+    final count = courses.id.count();
+    final q = selectOnly(courses)
+      ..addColumns([courses.semesterId, count])
+      ..groupBy([courses.semesterId]);
+    return q.watch().map(
+      (rows) => {
+        for (final r in rows) r.read(courses.semesterId)!: r.read(count) ?? 0,
+      },
+    );
+  }
 
   // ───────────────────────── Courses ─────────────────────────
 

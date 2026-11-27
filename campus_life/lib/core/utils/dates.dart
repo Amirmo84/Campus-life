@@ -29,6 +29,13 @@ abstract final class Dates {
     return digits('${f.d} ${f.mN}', true);
   }
 
+  /// "۱ مهر ۱۴۰۵" / "1 Oct 2026"
+  static String dayMonthYear(DateTime d, bool isFa) {
+    if (!isFa) return DateFormat('d MMM yyyy', 'en_US').format(d);
+    final f = Jalali.fromDateTime(d).formatter;
+    return digits('${f.d} ${f.mN} ${f.yyyy}', true);
+  }
+
   /// "۲۵ آبان ۲۳:۵۹"
   static String dayMonthTime(DateTime d, bool isFa) =>
       '${dayMonth(d, isFa)} ${time(d, isFa)}';

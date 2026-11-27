@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../providers.dart';
 import '../widgets/forms.dart';
+import 'semesters/semesters_screen.dart';
 
 /// Profile & settings (design SCR_06): student card, theme and language.
 /// Everything is saved in the local database and restored on launch.
@@ -55,6 +56,23 @@ class ProfileScreen extends ConsumerWidget {
             gpa: semester?.gpa,
             onEdit: () =>
                 showFormSheet(context, ProfileFormSheet(initial: profile)),
+          ),
+
+          const SizedBox(height: Space.s12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(Icons.school_outlined, color: scheme.primary),
+              title: Text(s.semesters),
+              subtitle: Text(semester?.title ?? s.noActiveSemester),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SemestersScreen()),
+              ),
+            ),
           ),
 
           sectionTitle(s.appearance),

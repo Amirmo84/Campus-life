@@ -6,6 +6,7 @@ import 'package:campus_life/ui/screens/course_details/projects_tab.dart';
 import 'package:campus_life/ui/screens/course_form_sheet.dart';
 import 'package:campus_life/ui/screens/events/event_form_sheet.dart';
 import 'package:campus_life/ui/screens/profile_screen.dart';
+import 'package:campus_life/ui/screens/semesters/semester_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,19 @@ void main() {
     'exam': const ExamFormSheet(courseId: 1),
     'event': const EventFormSheet(),
     'profile': const ProfileFormSheet(),
+    'new semester': const SemesterFormSheet(),
+    'edit semester': SemesterFormSheet(
+      initial: Semester(
+        id: 1,
+        title: 'نیم‌سال اول ۱۴۰۵-۱۴۰۶',
+        startDate: DateTime(2026, 9, 23),
+        endDate: DateTime(2027, 1, 20),
+        isArchived: false,
+        gpa: 18.45,
+        totalCredits: 18,
+        createdAt: DateTime(2026, 9, 1),
+      ),
+    ),
   };
 
   // Physical pixels + density -> logical width.

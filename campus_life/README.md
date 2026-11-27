@@ -87,7 +87,8 @@ lib/
 │   │   └── strings.dart          Persian and English UI strings
 │   └── utils/
 │       ├── dates.dart            Jalali formatting, Persian digits, weekday mapping
-│       └── month_grid.dart       Jalali / Gregorian month layout for the calendar
+│       ├── month_grid.dart       Jalali / Gregorian month layout for the calendar
+│       └── numbers.dart          Persian-digit input, GPA parsing (0–20)
 │
 ├── domain/
 │   ├── assignment_status.dart    Pure business rule: how an assignment's status is calculated
@@ -105,7 +106,6 @@ lib/
     ├── widgets/forms.dart        FormSheet, DateTimeField, confirmDelete
     └── screens/
         ├── dashboard_screen.dart Home tab: summary numbers, today's classes, deadlines, exams
-        ├── semester_sheet.dart   Bottom sheet to create a semester
         ├── courses_screen.dart   Course list (tap → details)
         ├── course_form_sheet.dart  Add / edit course form
         ├── calendar/
@@ -113,6 +113,10 @@ lib/
         ├── events/
         │   ├── event_form_sheet.dart   Add / edit / delete an event
         │   └── events_screen.dart      All events, upcoming and past
+        ├── semesters/
+        │   ├── semesters_screen.dart        Current term, end-of-term dialog, archive list
+        │   ├── archived_semester_screen.dart A past term and its courses
+        │   └── semester_form_sheet.dart     Create / edit a semester (title, dates, GPA)
         ├── timetable/
         │   ├── timetable_screen.dart   Day chips + swipeable day pages, now line
         │   └── session_form_sheet.dart Add / edit / delete a session, clash warning
@@ -353,8 +357,12 @@ links can jump to other tabs.
     **deadlines** (the 5 most urgent unfinished assignments, each with a
     `StatusChip` and checklist progress) and **upcoming exams** with a
     days-left countdown.
-- **`semester_sheet.dart`**: a form with a title, a start date and an end date
-  (defaulting to today and 120 days later). It calls `startNewSemester`.
+- **`semesters/semester_form_sheet.dart`**: creates a semester (title, start and
+  end dates, defaulting to today and 120 days later; calls `startNewSemester`) or
+  edits one, including its GPA. The end date must be after the start date.
+- **`semesters/semesters_screen.dart`**: the current term and the end-of-term
+  dialog, which archives the term with an optional final GPA and then opens the
+  new-semester form, plus the list of archived terms.
 - **`courses_screen.dart`**: the course list, each card with an accent stripe
   in the course's color. The *Add course* button opens a validated form:
   title, code, room, instructor, credits from 1 to 6, and a color from an
@@ -432,10 +440,17 @@ greets by first name · theme and language saved in the database and loaded befo
 the first frame (`main` → `initialSettingsProvider`) · schema v2 adds the
 `app_settings` key/value table, with an upgrade step for existing installs
 
+**Phase 6 — Semester management ✅**
+Profile → Semesters: current-term card (courses, credits, dates, edit) · *End semester*
+dialog with optional final GPA (0–20, Persian digits accepted) → archive → new-term
+sheet · archive list with GPA and credits · archived semester view (courses open in
+Course Details; edit or delete with cascade) · `archiveSemester` no longer erases a
+saved GPA
+
 **Next phases**
 
 - [ ] Local notifications and reminders (rescheduled when a deadline changes, cancelled when an item is completed)
-- [ ] Semester management (archive, history) and onboarding
+- [ ] Onboarding
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
 - [ ] Bundle the design's fonts (B Nazanin for Persian, Inter for English)
 - [ ] Jalali date picker

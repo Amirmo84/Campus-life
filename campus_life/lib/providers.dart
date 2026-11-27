@@ -23,6 +23,19 @@ Stream<List<T>> _forActiveSemester<T>(
   return query(ref.watch(databaseProvider), semester.id);
 }
 
+final archivedSemestersProvider = StreamProvider<List<Semester>>(
+  (ref) => ref.watch(databaseProvider).watchArchivedSemesters(),
+);
+
+final courseCountsProvider = StreamProvider<Map<int, int>>(
+  (ref) => ref.watch(databaseProvider).watchCourseCounts(),
+);
+
+/// Courses of any semester (archived ones included).
+final semesterCoursesProvider = StreamProvider.family<List<Course>, int>(
+  (ref, semesterId) => ref.watch(databaseProvider).watchCourses(semesterId),
+);
+
 final coursesProvider = StreamProvider<List<Course>>(
   (ref) => _forActiveSemester(ref, (db, id) => db.watchCourses(id)),
 );

@@ -10,7 +10,7 @@ import '../../providers.dart';
 import '../shell.dart';
 import '../widgets/common.dart';
 import 'course_details/course_details_screen.dart';
-import 'semester_sheet.dart';
+import 'semesters/semester_form_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key, required this.onOpenTab});
