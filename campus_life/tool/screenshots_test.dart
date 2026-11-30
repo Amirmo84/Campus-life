@@ -4,9 +4,8 @@
 //   flutter test tool/screenshots_test.dart
 //
 // Output: ../docs/screenshots/*.png. Lives in tool/ (not test/) so the normal
-// `flutter test` run doesn't include it. macOS only: it borrows the system's
-// "Arial Unicode" font for Persian glyphs, because widget tests don't load
-// real fonts.
+// `flutter test` run doesn't include it. Widget tests don't load real fonts,
+// so it loads the app's bundled Vazirmatn and Flutter's Material icons font.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -22,12 +21,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const outDir = '../docs/screenshots';
-const unicodeFont = '/System/Library/Fonts/Supplemental/Arial Unicode.ttf';
 
-Future<void> _loadFont(String family, String path) async {
-  final bytes = File(path).readAsBytesSync();
-  final loader = FontLoader(family)
-    ..addFont(Future.value(ByteData.view(bytes.buffer)));
+/// Registers font files under [family] (several files = several weights).
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
   await loader.load();
 }
 
@@ -211,12 +212,16 @@ Future<void> _seed(AppDatabase db) async {
 
 void main() {
   setUpAll(() async {
-    await _loadFont('Roboto', unicodeFont);
-    await _loadFont(
-      'MaterialIcons',
-      '${Platform.environment['HOME']}/Downloads/flutter/bin/cache/'
-          'artifacts/material_fonts/MaterialIcons-Regular.otf',
-    );
+    await _loadFont('Vazirmatn', [
+      for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
+        'assets/fonts/Vazirmatn-$w.ttf',
+    ]);
+    // `flutter test` sets FLUTTER_ROOT to the SDK it runs from.
+    final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
+    await _loadFont('MaterialIcons', [
+      '$flutterRoot/bin/cache/artifacts/material_fonts/'
+          'MaterialIcons-Regular.otf',
+    ]);
     Directory(outDir).createSync(recursive: true);
   });
 

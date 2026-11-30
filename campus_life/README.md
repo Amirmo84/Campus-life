@@ -148,6 +148,7 @@ tool/
 └── screenshots_test.dart         Renders README screenshots (run explicitly; not in the suite)
 
 assets/logo.png                   App logo (shown on the welcome screen)
+assets/fonts/                     Vazirmatn 400–800 (SIL OFL 1.1, see NOTICE.md)
 ```
 
 ---
@@ -468,7 +469,7 @@ tapping a notification opens the course tab / event, also on cold start
 
 - [ ] Onboarding
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
-- [ ] Bundle the design's fonts (B Nazanin for Persian, Inter for English)
+- [x] Font: Vazirmatn bundled in `assets/fonts` (one family for Persian and English; the design's B Nazanin isn't freely licensed)
 - [ ] Jalali date picker
 
 ---

@@ -76,8 +76,9 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
-      // TODO: bundle the "B Nazanin" (fa) / "Inter" (en) fonts from the design
-      // under assets/fonts and set fontFamily here.
+      // Vazirmatn (bundled, assets/fonts) covers Persian and Latin, so one
+      // family serves both languages.
+      fontFamily: 'Vazirmatn',
       extensions: [colors],
       appBarTheme: AppBarTheme(
         backgroundColor: background,

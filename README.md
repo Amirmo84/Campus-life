@@ -104,6 +104,7 @@ applied before the first frame.
 | Calendar | [`shamsi_date`](https://pub.dev/packages/shamsi_date) — Jalali ↔ Gregorian |
 | Notifications | [`flutter_local_notifications`](https://pub.dev/packages/flutter_local_notifications) + `timezone` / `flutter_timezone` |
 | i18n | `intl` + `flutter_localizations` |
+| Font | [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (SIL OFL 1.1), bundled |
 
 ---
 
@@ -178,7 +179,7 @@ cd campus_life
 flutter test tool/screenshots_test.dart   # writes ../docs/screenshots/*.png
 ```
 
-(macOS only — it borrows the system *Arial Unicode* font for Persian glyphs.)
+(It loads the app's bundled Vazirmatn font, so screenshots match the device.)
 
 ---
 
@@ -208,7 +209,8 @@ On an unrestricted network none of this is needed.
 - [x] Local notifications and reminders
 - [ ] Onboarding
 - [ ] JSON export / backup (format in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) §3)
-- [ ] Jalali date picker · design fonts (B Nazanin / Inter)
+- [x] Bundled font: Vazirmatn (Persian + Latin)
+- [ ] Jalali date picker
 
 ---
 
