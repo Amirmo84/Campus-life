@@ -330,4 +330,19 @@ void main() {
       },
     ),
   );
+
+  testWidgets(
+    'notifications',
+    (t) => shot(
+      t,
+      'notifications',
+      navigate: (settle) async {
+        // Let the reminder scheduler (1 s debounce) fill the log.
+        await t.pump(const Duration(seconds: 2));
+        await settle();
+        await t.tap(find.byIcon(Icons.notifications_outlined));
+        await settle();
+      },
+    ),
+  );
 }

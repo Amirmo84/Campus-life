@@ -4724,6 +4724,517 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $NotificationLogTable extends NotificationLog
+    with TableInfo<$NotificationLogTable, LoggedNotification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _notificationIdMeta = const VerificationMeta(
+    'notificationId',
+  );
+  @override
+  late final GeneratedColumn<int> notificationId = GeneratedColumn<int>(
+    'notification_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> fireAt =
+      GeneratedColumn<int>(
+        'fire_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($NotificationLogTable.$converterfireAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, int> subjectAt =
+      GeneratedColumn<int>(
+        'subject_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($NotificationLogTable.$convertersubjectAtn);
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<String> target = GeneratedColumn<String>(
+    'target',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    notificationId,
+    kind,
+    title,
+    body,
+    fireAt,
+    subjectAt,
+    target,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notification_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LoggedNotification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('notification_id')) {
+      context.handle(
+        _notificationIdMeta,
+        notificationId.isAcceptableOrUnknown(
+          data['notification_id']!,
+          _notificationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_notificationIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LoggedNotification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LoggedNotification(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      notificationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notification_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      fireAt: $NotificationLogTable.$converterfireAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}fire_at'],
+        )!,
+      ),
+      subjectAt: $NotificationLogTable.$convertersubjectAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}subject_at'],
+        ),
+      ),
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target'],
+      ),
+    );
+  }
+
+  @override
+  $NotificationLogTable createAlias(String alias) {
+    return $NotificationLogTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterfireAt = epochMs;
+  static TypeConverter<DateTime, int> $convertersubjectAt = epochMs;
+  static TypeConverter<DateTime?, int?> $convertersubjectAtn =
+      NullAwareTypeConverter.wrap($convertersubjectAt);
+}
+
+class LoggedNotification extends DataClass
+    implements Insertable<LoggedNotification> {
+  final int id;
+
+  /// The id the notification was scheduled with.
+  final int notificationId;
+
+  /// ReminderKind name: assignment | phase | exam | event | classSession | system
+  final String kind;
+  final String title;
+  final String body;
+  final DateTime fireAt;
+
+  /// When the thing itself happens (deadline, exam…); null for system ones.
+  final DateTime? subjectAt;
+
+  /// Tap target payload, e.g. "course:3:1" or "event:2".
+  final String? target;
+  const LoggedNotification({
+    required this.id,
+    required this.notificationId,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.fireAt,
+    this.subjectAt,
+    this.target,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['notification_id'] = Variable<int>(notificationId);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    {
+      map['fire_at'] = Variable<int>(
+        $NotificationLogTable.$converterfireAt.toSql(fireAt),
+      );
+    }
+    if (!nullToAbsent || subjectAt != null) {
+      map['subject_at'] = Variable<int>(
+        $NotificationLogTable.$convertersubjectAtn.toSql(subjectAt),
+      );
+    }
+    if (!nullToAbsent || target != null) {
+      map['target'] = Variable<String>(target);
+    }
+    return map;
+  }
+
+  NotificationLogCompanion toCompanion(bool nullToAbsent) {
+    return NotificationLogCompanion(
+      id: Value(id),
+      notificationId: Value(notificationId),
+      kind: Value(kind),
+      title: Value(title),
+      body: Value(body),
+      fireAt: Value(fireAt),
+      subjectAt: subjectAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subjectAt),
+      target: target == null && nullToAbsent
+          ? const Value.absent()
+          : Value(target),
+    );
+  }
+
+  factory LoggedNotification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LoggedNotification(
+      id: serializer.fromJson<int>(json['id']),
+      notificationId: serializer.fromJson<int>(json['notificationId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      fireAt: serializer.fromJson<DateTime>(json['fireAt']),
+      subjectAt: serializer.fromJson<DateTime?>(json['subjectAt']),
+      target: serializer.fromJson<String?>(json['target']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'notificationId': serializer.toJson<int>(notificationId),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'fireAt': serializer.toJson<DateTime>(fireAt),
+      'subjectAt': serializer.toJson<DateTime?>(subjectAt),
+      'target': serializer.toJson<String?>(target),
+    };
+  }
+
+  LoggedNotification copyWith({
+    int? id,
+    int? notificationId,
+    String? kind,
+    String? title,
+    String? body,
+    DateTime? fireAt,
+    Value<DateTime?> subjectAt = const Value.absent(),
+    Value<String?> target = const Value.absent(),
+  }) => LoggedNotification(
+    id: id ?? this.id,
+    notificationId: notificationId ?? this.notificationId,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    fireAt: fireAt ?? this.fireAt,
+    subjectAt: subjectAt.present ? subjectAt.value : this.subjectAt,
+    target: target.present ? target.value : this.target,
+  );
+  LoggedNotification copyWithCompanion(NotificationLogCompanion data) {
+    return LoggedNotification(
+      id: data.id.present ? data.id.value : this.id,
+      notificationId: data.notificationId.present
+          ? data.notificationId.value
+          : this.notificationId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      fireAt: data.fireAt.present ? data.fireAt.value : this.fireAt,
+      subjectAt: data.subjectAt.present ? data.subjectAt.value : this.subjectAt,
+      target: data.target.present ? data.target.value : this.target,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoggedNotification(')
+          ..write('id: $id, ')
+          ..write('notificationId: $notificationId, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('subjectAt: $subjectAt, ')
+          ..write('target: $target')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    notificationId,
+    kind,
+    title,
+    body,
+    fireAt,
+    subjectAt,
+    target,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LoggedNotification &&
+          other.id == this.id &&
+          other.notificationId == this.notificationId &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.fireAt == this.fireAt &&
+          other.subjectAt == this.subjectAt &&
+          other.target == this.target);
+}
+
+class NotificationLogCompanion extends UpdateCompanion<LoggedNotification> {
+  final Value<int> id;
+  final Value<int> notificationId;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<DateTime> fireAt;
+  final Value<DateTime?> subjectAt;
+  final Value<String?> target;
+  const NotificationLogCompanion({
+    this.id = const Value.absent(),
+    this.notificationId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.fireAt = const Value.absent(),
+    this.subjectAt = const Value.absent(),
+    this.target = const Value.absent(),
+  });
+  NotificationLogCompanion.insert({
+    this.id = const Value.absent(),
+    required int notificationId,
+    required String kind,
+    required String title,
+    required String body,
+    required DateTime fireAt,
+    this.subjectAt = const Value.absent(),
+    this.target = const Value.absent(),
+  }) : notificationId = Value(notificationId),
+       kind = Value(kind),
+       title = Value(title),
+       body = Value(body),
+       fireAt = Value(fireAt);
+  static Insertable<LoggedNotification> custom({
+    Expression<int>? id,
+    Expression<int>? notificationId,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<int>? fireAt,
+    Expression<int>? subjectAt,
+    Expression<String>? target,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (notificationId != null) 'notification_id': notificationId,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (fireAt != null) 'fire_at': fireAt,
+      if (subjectAt != null) 'subject_at': subjectAt,
+      if (target != null) 'target': target,
+    });
+  }
+
+  NotificationLogCompanion copyWith({
+    Value<int>? id,
+    Value<int>? notificationId,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<String>? body,
+    Value<DateTime>? fireAt,
+    Value<DateTime?>? subjectAt,
+    Value<String?>? target,
+  }) {
+    return NotificationLogCompanion(
+      id: id ?? this.id,
+      notificationId: notificationId ?? this.notificationId,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      fireAt: fireAt ?? this.fireAt,
+      subjectAt: subjectAt ?? this.subjectAt,
+      target: target ?? this.target,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (notificationId.present) {
+      map['notification_id'] = Variable<int>(notificationId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (fireAt.present) {
+      map['fire_at'] = Variable<int>(
+        $NotificationLogTable.$converterfireAt.toSql(fireAt.value),
+      );
+    }
+    if (subjectAt.present) {
+      map['subject_at'] = Variable<int>(
+        $NotificationLogTable.$convertersubjectAtn.toSql(subjectAt.value),
+      );
+    }
+    if (target.present) {
+      map['target'] = Variable<String>(target.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationLogCompanion(')
+          ..write('id: $id, ')
+          ..write('notificationId: $notificationId, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('subjectAt: $subjectAt, ')
+          ..write('target: $target')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4739,6 +5250,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExamsTable exams = $ExamsTable(this);
   late final $EventsTable events = $EventsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $NotificationLogTable notificationLog = $NotificationLogTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4755,6 +5269,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exams,
     events,
     appSettings,
+    notificationLog,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8985,6 +9500,280 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$NotificationLogTableCreateCompanionBuilder =
+    NotificationLogCompanion Function({
+      Value<int> id,
+      required int notificationId,
+      required String kind,
+      required String title,
+      required String body,
+      required DateTime fireAt,
+      Value<DateTime?> subjectAt,
+      Value<String?> target,
+    });
+typedef $$NotificationLogTableUpdateCompanionBuilder =
+    NotificationLogCompanion Function({
+      Value<int> id,
+      Value<int> notificationId,
+      Value<String> kind,
+      Value<String> title,
+      Value<String> body,
+      Value<DateTime> fireAt,
+      Value<DateTime?> subjectAt,
+      Value<String?> target,
+    });
+
+class $$NotificationLogTableFilterComposer
+    extends Composer<_$AppDatabase, $NotificationLogTable> {
+  $$NotificationLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notificationId => $composableBuilder(
+    column: $table.notificationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get fireAt =>
+      $composableBuilder(
+        column: $table.fireAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get subjectAt =>
+      $composableBuilder(
+        column: $table.subjectAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NotificationLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotificationLogTable> {
+  $$NotificationLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notificationId => $composableBuilder(
+    column: $table.notificationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subjectAt => $composableBuilder(
+    column: $table.subjectAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NotificationLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotificationLogTable> {
+  $$NotificationLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get notificationId => $composableBuilder(
+    column: $table.notificationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get fireAt =>
+      $composableBuilder(column: $table.fireAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, int> get subjectAt =>
+      $composableBuilder(column: $table.subjectAt, builder: (column) => column);
+
+  GeneratedColumn<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+}
+
+class $$NotificationLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NotificationLogTable,
+          LoggedNotification,
+          $$NotificationLogTableFilterComposer,
+          $$NotificationLogTableOrderingComposer,
+          $$NotificationLogTableAnnotationComposer,
+          $$NotificationLogTableCreateCompanionBuilder,
+          $$NotificationLogTableUpdateCompanionBuilder,
+          (
+            LoggedNotification,
+            BaseReferences<
+              _$AppDatabase,
+              $NotificationLogTable,
+              LoggedNotification
+            >,
+          ),
+          LoggedNotification,
+          PrefetchHooks Function()
+        > {
+  $$NotificationLogTableTableManager(
+    _$AppDatabase db,
+    $NotificationLogTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotificationLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotificationLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotificationLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> notificationId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<DateTime> fireAt = const Value.absent(),
+                Value<DateTime?> subjectAt = const Value.absent(),
+                Value<String?> target = const Value.absent(),
+              }) => NotificationLogCompanion(
+                id: id,
+                notificationId: notificationId,
+                kind: kind,
+                title: title,
+                body: body,
+                fireAt: fireAt,
+                subjectAt: subjectAt,
+                target: target,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int notificationId,
+                required String kind,
+                required String title,
+                required String body,
+                required DateTime fireAt,
+                Value<DateTime?> subjectAt = const Value.absent(),
+                Value<String?> target = const Value.absent(),
+              }) => NotificationLogCompanion.insert(
+                id: id,
+                notificationId: notificationId,
+                kind: kind,
+                title: title,
+                body: body,
+                fireAt: fireAt,
+                subjectAt: subjectAt,
+                target: target,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NotificationLogTable, LoggedNotification>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NotificationLogTable,
+                    LoggedNotification
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NotificationLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NotificationLogTable,
+      LoggedNotification,
+      $$NotificationLogTableFilterComposer,
+      $$NotificationLogTableOrderingComposer,
+      $$NotificationLogTableAnnotationComposer,
+      $$NotificationLogTableCreateCompanionBuilder,
+      $$NotificationLogTableUpdateCompanionBuilder,
+      (
+        LoggedNotification,
+        BaseReferences<
+          _$AppDatabase,
+          $NotificationLogTable,
+          LoggedNotification
+        >,
+      ),
+      LoggedNotification,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9011,4 +9800,6 @@ class $AppDatabaseManager {
       $$EventsTableTableManager(_db, _db.events);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$NotificationLogTableTableManager get notificationLog =>
+      $$NotificationLogTableTableManager(_db, _db.notificationLog);
 }

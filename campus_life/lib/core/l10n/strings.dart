@@ -8,6 +8,10 @@ class S {
   const S._(this.isFa);
   final bool isFa;
 
+  /// Strings for a language code, without a BuildContext (used when
+  /// building notification texts in the background).
+  factory S.forLanguage(String languageCode) => S._(languageCode == 'fa');
+
   static S of(BuildContext context) =>
       S._(Localizations.localeOf(context).languageCode == 'fa');
 
@@ -313,6 +317,89 @@ class S {
     'تاریخ پایان باید بعد از تاریخ شروع باشد',
     'End date must be after the start date',
   );
+
+  // Notifications — texts of the notifications themselves
+  String get todayAt => _t('امروز ساعت', 'today at');
+  String get tomorrowAt => _t('فردا ساعت', 'tomorrow at');
+  String reminderDue(String when) => _t('مهلت تحویل $when', 'Due $when');
+  String reminderPhaseDue(String when) =>
+      _t('مهلت فاز پروژه $when', 'Project phase due $when');
+  String reminderExam(String type) =>
+      _t('یادآور آزمون $type', '$type reminder');
+  String reminderExamWhen(String when) => _t('آزمون $when', 'Exam $when');
+  String get reminderClass =>
+      _t('کلاس در ۱۵ دقیقه آینده', 'Class in 15 minutes');
+  String reminderEventStarts(String when) => _t('شروع $when', 'Starts $when');
+  String get testNotificationTitle =>
+      _t('اعلان آزمایشی CampusLife', 'CampusLife test notification');
+  String get testNotificationBody =>
+      _t('اعلان‌ها به درستی کار می‌کنند.', 'Notifications are working.');
+  String get channelName => _t('یادآورها', 'Reminders');
+  String get channelDescription => _t(
+    'یادآور مهلت‌ها، آزمون‌ها، کلاس‌ها و رویدادها',
+    'Deadlines, exams, classes and events',
+  );
+
+  // Notifications — screen and settings
+  String get notificationsTitle =>
+      _t('یادآورها و اعلان‌ها', 'Reminders & notifications');
+  String get notificationsSubtitle =>
+      _t('اعلان‌های محلی', 'Local notifications');
+  String get upcomingReminders => _t('یادآورهای پیش‌رو', 'Upcoming');
+  String get recentNotifications => _t('اعلان‌های اخیر', 'Recent');
+  String get noReminders => _t(
+    'یادآوری برای روزهای آینده برنامه‌ریزی نشده است',
+    'No reminders scheduled for the coming days',
+  );
+  String get notificationSettings =>
+      _t('تنظیمات اعلان‌ها', 'Notification settings');
+  String get notificationsEnabled => _t('فعال‌سازی یادآورها', 'Reminders');
+  String get remindAssignments => _t('مهلت تمرین‌ها', 'Assignment deadlines');
+  String get remindPhases => _t('مهلت فازهای پروژه', 'Project phases');
+  String get remindExams => _t(
+    'آزمون‌ها (۳ روز، ۱ روز و صبح روز آزمون)',
+    'Exams (3 days, 1 day and that morning)',
+  );
+  String get remindEvents => _t(
+    'رویدادهای دارای یادآور (۱ ساعت قبل)',
+    'Events with a reminder (1 hour before)',
+  );
+  String get remindClasses =>
+      _t('کلاس‌ها (۱۵ دقیقه قبل)', 'Classes (15 minutes before)');
+  String get defaultReminderTime =>
+      _t('زمان پیش‌فرض یادآوری مهلت‌ها', 'Default deadline reminder');
+  String beforeLead(int minutes) => switch (minutes) {
+    60 => _t('۱ ساعت قبل', '1 hour before'),
+    180 => _t('۳ ساعت قبل', '3 hours before'),
+    1440 => _t('۱ روز قبل', '1 day before'),
+    2880 => _t('۲ روز قبل', '2 days before'),
+    _ => _t('$minutes دقیقه قبل', '$minutes min before'),
+  };
+  String get sendTestNotification =>
+      _t('ارسال اعلان آزمایشی', 'Send a test notification');
+  String get permissionDenied => _t(
+    'اجازه نمایش اعلان داده نشده است',
+    'Notifications are not allowed for this app',
+  );
+  String get allow => _t('اجازه دادن', 'Allow');
+  String get exactAlarms => _t('زمان‌بندی دقیق', 'Exact timing');
+  String get exactAlarmsHint => _t(
+    'بدون این مجوز، اندروید ممکن است یادآورها را چند دقیقه دیرتر نمایش دهد.',
+    'Without it, Android may deliver reminders a few minutes late.',
+  );
+  String get exactAlarmsOn => _t('فعال', 'On');
+  String get batteryTip => _t(
+    'اگر یادآورها دیر می‌رسند، بهینه‌سازی باتری را برای CampusLife خاموش کنید.',
+    'If reminders arrive late, turn off battery optimization for CampusLife.',
+  );
+  String inMinutes(int n) => _t('$n دقیقه دیگر', 'in $n min');
+  String inHours(int n) => _t('$n ساعت دیگر', 'in $n h');
+  String daysLeftShort(int n) => _t('$n روز مانده', '$n days left');
+  String minutesAgo(int n) => _t('$n دقیقه پیش', '$n min ago');
+  String hoursAgo(int n) => _t('$n ساعت پیش', '$n h ago');
+  String get yesterday => _t('دیروز', 'Yesterday');
+  String daysAgo(int n) => _t('$n روز پیش', '$n days ago');
+  String get justNow => _t('همین حالا', 'Just now');
 
   String status(AssignmentStatus s) => switch (s) {
     AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),

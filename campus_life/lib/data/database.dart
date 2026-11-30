@@ -97,6 +97,7 @@ class ProjectView {
     Exams,
     Events,
     AppSettings,
+    NotificationLog,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -106,13 +107,15 @@ class AppDatabase extends _$AppDatabase {
   @override
   /// v1: the 10 tables of DATABASE_SCHEMA.md.
   /// v2: + app_settings (preferences and student profile).
-  int get schemaVersion => 2;
+  /// v3: + notification_log (scheduled and recent notifications).
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(appSettings);
+      if (from < 3) await m.createTable(notificationLog);
     },
     beforeOpen: (details) async {
       // Required for ON DELETE CASCADE to work in SQLite.
@@ -144,6 +147,36 @@ class AppDatabase extends _$AppDatabase {
           await setSetting(e.key, e.value);
         }
       });
+
+  // ───────────────────────── Notification log ─────────────────────────
+
+  /// Replaces every future entry with [upcoming] (the new reminder plan).
+  /// Past entries — already delivered — are kept as history, except those
+  /// older than [keepHistory].
+  Future<void> replaceUpcomingNotifications(
+    List<NotificationLogCompanion> upcoming, {
+    required DateTime now,
+    Duration keepHistory = const Duration(days: 30),
+  }) => transaction(() async {
+    final nowMs = now.millisecondsSinceEpoch;
+    final oldestMs = now.subtract(keepHistory).millisecondsSinceEpoch;
+    await (delete(notificationLog)..where(
+          (n) =>
+              n.fireAt.isBiggerThanValue(nowMs) |
+              n.fireAt.isSmallerThanValue(oldestMs),
+        ))
+        .go();
+    await batch((b) => b.insertAll(notificationLog, upcoming));
+  });
+
+  /// Records a notification shown right away (test, backup result…).
+  Future<int> logNotification(NotificationLogCompanion entry) =>
+      into(notificationLog).insert(entry);
+
+  /// Every logged notification, newest first.
+  Stream<List<LoggedNotification>> watchNotificationLog() => (select(
+    notificationLog,
+  )..orderBy([(n) => OrderingTerm.desc(n.fireAt)])).watch();
 
   // ───────────────────────── Semesters ─────────────────────────
 

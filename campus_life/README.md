@@ -93,7 +93,12 @@ lib/
 ├── domain/
 │   ├── assignment_status.dart    Pure business rule: how an assignment's status is calculated
 │   ├── timetable.dart            Pure rules: "HH:mm" ↔ minutes, overlap / clash detection
-│   └── agenda.dart               Pure: merge everything on a day into one timeline, filters, markers
+│   ├── agenda.dart               Pure: merge everything on a day into one timeline, filters, markers
+│   └── reminders.dart            Pure: which reminder notifications should exist right now
+│
+├── services/
+│   ├── notifications.dart        NotificationGateway: plugin wrapper (and a no-op for tests)
+│   └── reminder_sync.dart        Plan → schedule → notification log
 │
 ├── data/
 │   ├── tables.dart               The 10 Drift table definitions (mirrors DATABASE_SCHEMA.md)
@@ -113,6 +118,9 @@ lib/
         ├── events/
         │   ├── event_form_sheet.dart   Add / edit / delete an event
         │   └── events_screen.dart      All events, upcoming and past
+        ├── notifications/
+        │   ├── notifications_screen.dart        Upcoming + recent, one card per item
+        │   └── notification_settings_screen.dart Which reminders, lead time, test, exact timing
         ├── semesters/
         │   ├── semesters_screen.dart        Current term, end-of-term dialog, archive list
         │   ├── archived_semester_screen.dart A past term and its courses
@@ -447,9 +455,17 @@ sheet · archive list with GPA and credits · archived semester view (courses op
 Course Details; edit or delete with cascade) · `archiveSemester` no longer erases a
 saved GPA
 
+**Phase 7 — Notifications ✅**
+`domain/reminders.dart` plans every reminder from the data (pure, tested);
+`ReminderSync` replaces all pending notifications with the plan 1 s after any
+change — so edits reschedule and completions cancel with no bookkeeping ·
+exact alarms with inexact fallback · schema v3 `notification_log` (upcoming +
+recent history) · Reminders & notifications screen (design SCR_07), settings
+(per type, default lead time, test notification), dashboard bell with badge ·
+tapping a notification opens the course tab / event, also on cold start
+
 **Next phases**
 
-- [ ] Local notifications and reminders (rescheduled when a deadline changes, cancelled when an item is completed)
 - [ ] Onboarding
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
 - [ ] Bundle the design's fonts (B Nazanin for Persian, Inter for English)

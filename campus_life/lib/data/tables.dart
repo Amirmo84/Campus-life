@@ -149,3 +149,27 @@ class AppSettings extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Notifications the app has scheduled (schema v3). Entries whose time has
+/// passed are the "recent notifications" history; future entries mirror the
+/// current reminder plan and are replaced whenever it changes, so a reminder
+/// cancelled before firing never shows up as delivered.
+@DataClassName('LoggedNotification')
+class NotificationLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The id the notification was scheduled with.
+  IntColumn get notificationId => integer()();
+
+  /// ReminderKind name: assignment | phase | exam | event | classSession | system
+  TextColumn get kind => text()();
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  IntColumn get fireAt => integer().map(epochMs)();
+
+  /// When the thing itself happens (deadline, exam…); null for system ones.
+  IntColumn get subjectAt => integer().nullable().map(epochMs)();
+
+  /// Tap target payload, e.g. "course:3:1" or "event:2".
+  TextColumn get target => text().nullable()();
+}

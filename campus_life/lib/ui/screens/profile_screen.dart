@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../providers.dart';
 import '../widgets/forms.dart';
+import 'notifications/notifications_screen.dart';
 import 'semesters/semesters_screen.dart';
 
 /// Profile & settings (design SCR_06): student card, theme and language.
@@ -58,6 +59,25 @@ class ProfileScreen extends ConsumerWidget {
                 showFormSheet(context, ProfileFormSheet(initial: profile)),
           ),
 
+          const SizedBox(height: Space.s12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(
+                Icons.notifications_outlined,
+                color: scheme.primary,
+              ),
+              title: Text(s.notificationsTitle),
+              subtitle: Text(s.notificationSettings),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+              ),
+            ),
+          ),
           const SizedBox(height: Space.s12),
           Card(
             clipBehavior: Clip.antiAlias,

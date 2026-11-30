@@ -10,6 +10,7 @@ import '../../providers.dart';
 import '../shell.dart';
 import '../widgets/common.dart';
 import 'course_details/course_details_screen.dart';
+import 'notifications/notifications_screen.dart';
 import 'semesters/semester_form_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -109,11 +110,18 @@ class _DashboardBody extends ConsumerWidget {
         Space.s32,
       ),
       children: [
-        Text(
-          firstName == null ? s.hello : s.helloName(firstName),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                firstName == null ? s.hello : s.helloName(firstName),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const _NotificationsBell(),
+          ],
         ),
         const SizedBox(height: Space.s4),
         Text(
@@ -329,6 +337,35 @@ class _AssignmentTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bell that opens Reminders & notifications; the badge counts reminders
+/// due in the next 24 hours.
+class _NotificationsBell extends ConsumerWidget {
+  const _NotificationsBell();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = S.of(context);
+    final now = DateTime.now();
+    final soon = now.add(const Duration(hours: 24));
+    final enabled = ref.watch(reminderSettingsProvider).enabled;
+    final count = !enabled
+        ? 0
+        : (ref.watch(notificationLogProvider).value ?? const [])
+              .where((n) => n.fireAt.isAfter(now) && n.fireAt.isBefore(soon))
+              .length;
+    return IconButton(
+      tooltip: s.notificationsTitle,
+      onPressed: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text(Dates.digits(count, s.isFa)),
+        child: const Icon(Icons.notifications_outlined),
       ),
     );
   }

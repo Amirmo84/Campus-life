@@ -28,6 +28,7 @@ void main() {
           end: DateTime(2027, 1, 1),
         );
         await db.customStatement('DROP TABLE app_settings');
+        await db.customStatement('DROP TABLE notification_log');
         await db.customStatement('PRAGMA user_version = 1');
         await db.close();
 

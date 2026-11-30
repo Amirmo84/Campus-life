@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/database.dart';
+import 'domain/agenda.dart';
+import 'domain/reminders.dart';
+import 'services/notifications.dart';
+import 'services/reminder_sync.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -151,12 +157,93 @@ class StudentProfile {
   };
 }
 
-final profileProvider = StreamProvider<StudentProfile>(
-  (ref) => ref
-      .watch(databaseProvider)
-      .watchAllSettings()
-      .map(StudentProfile.fromSettings),
+/// All rows of app_settings, live.
+final settingsProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(databaseProvider).watchAllSettings(),
 );
+
+final profileProvider = Provider<AsyncValue<StudentProfile>>(
+  (ref) => ref.watch(settingsProvider).whenData(StudentProfile.fromSettings),
+);
+
+// ───────────────────────── Notifications ─────────────────────────
+
+/// The real plugin is installed in `main`; tests and tools get a no-op.
+final notificationGatewayProvider = Provider<NotificationGateway>(
+  (_) => const NoopNotificationGateway(),
+);
+
+final reminderSyncProvider = Provider<ReminderSync>(
+  (ref) => ReminderSync(
+    ref.watch(databaseProvider),
+    ref.watch(notificationGatewayProvider),
+  ),
+);
+
+final reminderSettingsProvider = Provider<ReminderSettings>(
+  (ref) => ReminderSettings.fromSettings(
+    ref.watch(settingsProvider).value ?? ref.read(initialSettingsProvider),
+  ),
+);
+
+Future<void> saveReminderSettings(WidgetRef ref, ReminderSettings settings) =>
+    ref.read(databaseProvider).setSettings(settings.toSettings());
+
+final notificationLogProvider = StreamProvider<List<LoggedNotification>>(
+  (ref) => ref.watch(databaseProvider).watchNotificationLog(),
+);
+
+/// Whether notifications / exact alarms are allowed. Invalidate it after
+/// asking the user so the UI refreshes.
+final notificationPermissionsProvider =
+    FutureProvider<({bool allowed, bool exact})>((ref) async {
+      final gateway = ref.watch(notificationGatewayProvider);
+      return (
+        allowed: await gateway.notificationsAllowed(),
+        exact: await gateway.canScheduleExact(),
+      );
+    });
+
+/// Keeps scheduled notifications in step with the data: whenever anything
+/// that affects reminders changes, it re-plans and reschedules everything
+/// (batched — 1 s after the last change). Kept alive by the app root.
+final reminderSchedulerProvider = Provider<void>((ref) {
+  final semester = ref.watch(activeSemesterProvider);
+  final sessions = ref.watch(sessionsProvider);
+  final assignments = ref.watch(assignmentsProvider);
+  final phases = ref.watch(phasesProvider);
+  final exams = ref.watch(examsProvider);
+  final events = ref.watch(eventsProvider);
+  final settings = ref.watch(reminderSettingsProvider);
+  final language = ref.watch(localeProvider).languageCode;
+
+  // Wait until everything has loaded once, so a half-loaded state never
+  // cancels reminders.
+  final all = [semester, sessions, assignments, phases, exams, events];
+  if (all.any((v) => !v.hasValue)) return;
+
+  final timer = Timer(const Duration(seconds: 1), () async {
+    try {
+      await ref
+          .read(reminderSyncProvider)
+          .sync(
+            source: AgendaSource(
+              semester: semester.value,
+              sessions: sessions.value!,
+              assignments: assignments.value!,
+              phases: phases.value!,
+              exams: exams.value!,
+              events: events.value!,
+            ),
+            settings: settings,
+            languageCode: language,
+          );
+    } catch (e) {
+      debugPrint('Reminder sync failed: $e');
+    }
+  });
+  ref.onDispose(timer.cancel);
+});
 
 // ───────────────────────── Per-course (Course Details) ─────────────────────────
 
