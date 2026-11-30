@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-84%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-123%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -29,8 +29,10 @@ SQLite database on the phone.
 | Dashboard | Course details | Weekly timetable |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/dashboard.png" width="250" /> | <img src="docs/screenshots/course_details.png" width="250" /> | <img src="docs/screenshots/timetable.png" width="250" /> |
-| **Academic calendar** | **Dark mode** | **English (LTR)** |
-| <img src="docs/screenshots/calendar.png" width="250" /> | <img src="docs/screenshots/dashboard_dark.png" width="250" /> | <img src="docs/screenshots/dashboard_en.png" width="250" /> |
+| **Academic calendar** | **Reminders** | **Dark mode** |
+| <img src="docs/screenshots/calendar.png" width="250" /> | <img src="docs/screenshots/notifications.png" width="250" /> | <img src="docs/screenshots/dashboard_dark.png" width="250" /> |
+| **English (LTR)** | | |
+| <img src="docs/screenshots/dashboard_en.png" width="250" /> | | |
 
 <sub>Rendered from the real app with sample data by
 [`campus_life/tool/screenshots_test.dart`](campus_life/tool/screenshots_test.dart).</sub>
@@ -64,6 +66,17 @@ location, organizer and a reminder flag.
 **👤 Profile** — name, student number, major and faculty; the dashboard greets you
 by name.
 
+**🔔 Reminders** — local notifications, no server: assignment deadlines (at your
+default lead time and 1 hour before), project phases, exams (3 days, 1 day and
+that morning), events with a reminder, and optionally every class 15 minutes
+before. Edit a deadline and its reminders move; complete an item and they're
+cancelled. A *Reminders & notifications* screen shows what's coming and what was
+recently delivered; tapping a notification opens the right course tab.
+
+**🎓 Semesters** — end the term with a confirmation (and an optional final GPA,
+typed in Persian or English digits); it's archived with all its courses and work,
+and a fresh term begins. Past terms stay browsable, with GPA and credits.
+
 **🌐 Persian & English** — Persian (right-to-left, Jalali dates, Persian digits) is
 the default; English (left-to-right, Gregorian) is one tap away. **Light and dark
 themes** follow the design file's tokens. Theme and language are remembered and
@@ -89,6 +102,7 @@ applied before the first frame.
 | State | [Riverpod 3](https://riverpod.dev) |
 | Database | [Drift](https://drift.simonbinder.eu) on SQLite (reactive `watch()` queries) |
 | Calendar | [`shamsi_date`](https://pub.dev/packages/shamsi_date) — Jalali ↔ Gregorian |
+| Notifications | [`flutter_local_notifications`](https://pub.dev/packages/flutter_local_notifications) + `timezone` / `flutter_timezone` |
 | i18n | `intl` + `flutter_localizations` |
 
 ---
@@ -103,7 +117,7 @@ applied before the first frame.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   84 unit, database and widget tests
+│   ├── test/                          #   123 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -154,6 +168,8 @@ flutter test --timeout 30s
 | `course_details_test` | every Course Details tab in Persian and English |
 | `form_layout_test` | every form sheet fits 411dp and 360dp phones, in both languages |
 | `profile_test` | v1 → v2 database upgrade, saved settings, profile screen |
+| `semesters_test` | GPA input (Persian digits), archive rules, end-of-term flow, archived semesters |
+| `notifications_test` | reminder planning rules, rescheduling on edit/complete, exact-timing fallback, v2 → v3 upgrade, screens |
 
 ### Regenerating the screenshots
 
@@ -188,8 +204,8 @@ On an unrestricted network none of this is needed.
 - [x] Academic calendar (month / week) and events
 - [x] Persian (RTL, Jalali) and English, light and dark themes
 - [x] Profile, and remembering theme / language across restarts
-- [ ] Semester management — archive, history, end-of-term flow
-- [ ] Local notifications and reminders
+- [x] Semester management — archive, history, end-of-term flow
+- [x] Local notifications and reminders
 - [ ] Onboarding
 - [ ] JSON export / backup (format in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) §3)
 - [ ] Jalali date picker · design fonts (B Nazanin / Inter)
