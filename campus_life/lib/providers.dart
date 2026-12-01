@@ -109,6 +109,23 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 
+/// Whether the first-launch onboarding has been completed or skipped.
+class OnboardingNotifier extends Notifier<bool> {
+  static const key = 'onboarding.done';
+
+  @override
+  bool build() => ref.read(initialSettingsProvider)[key] == 'true';
+
+  Future<void> complete() async {
+    state = true;
+    await ref.read(databaseProvider).setSetting(key, 'true');
+  }
+}
+
+final onboardingDoneProvider = NotifierProvider<OnboardingNotifier, bool>(
+  OnboardingNotifier.new,
+);
+
 // ───────────────────────── Profile ─────────────────────────
 
 class StudentProfile {
@@ -172,6 +189,21 @@ final profileProvider = Provider<AsyncValue<StudentProfile>>(
 final notificationGatewayProvider = Provider<NotificationGateway>(
   (_) => const NoopNotificationGateway(),
 );
+
+/// Shows the system notification-permission prompt once (Android 13+/iOS).
+Future<void> requestNotificationPermissionOnce(
+  AppDatabase db,
+  NotificationGateway gateway,
+) async {
+  const key = 'notif.asked';
+  if ((await db.getAllSettings())[key] != null) return;
+  await db.setSetting(key, 'true');
+  try {
+    await gateway.requestPermission();
+  } catch (e) {
+    debugPrint('Notification permission request failed: $e');
+  }
+}
 
 final reminderSyncProvider = Provider<ReminderSync>(
   (ref) => ReminderSync(

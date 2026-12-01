@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-123%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-134%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -31,8 +31,8 @@ SQLite database on the phone.
 | <img src="docs/screenshots/dashboard.png" width="250" /> | <img src="docs/screenshots/course_details.png" width="250" /> | <img src="docs/screenshots/timetable.png" width="250" /> |
 | **Academic calendar** | **Reminders** | **Dark mode** |
 | <img src="docs/screenshots/calendar.png" width="250" /> | <img src="docs/screenshots/notifications.png" width="250" /> | <img src="docs/screenshots/dashboard_dark.png" width="250" /> |
-| **English (LTR)** | | |
-| <img src="docs/screenshots/dashboard_en.png" width="250" /> | | |
+| **English (LTR)** | **Splash** | **Onboarding** |
+| <img src="docs/screenshots/dashboard_en.png" width="250" /> | <img src="docs/screenshots/splash.png" width="250" /> | <img src="docs/screenshots/onboarding_2.png" width="250" /> |
 
 <sub>Rendered from the real app with sample data by
 [`campus_life/tool/screenshots_test.dart`](campus_life/tool/screenshots_test.dart).</sub>
@@ -65,6 +65,10 @@ location, organizer and a reminder flag.
 
 **👤 Profile** — name, student number, major and faculty; the dashboard greets you
 by name.
+
+**🚀 Splash & onboarding** — a native launch splash hands over to the designed
+splash (in your saved theme and language) while the app starts; first launch
+shows a two-step welcome with language and theme cards that apply live.
 
 **🔔 Reminders** — local notifications, no server: assignment deadlines (at your
 default lead time and 1 hour before), project phases, exams (3 days, 1 day and
@@ -118,7 +122,7 @@ applied before the first frame.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   123 unit, database and widget tests
+│   ├── test/                          #   134 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -170,6 +174,7 @@ flutter test --timeout 30s
 | `form_layout_test` | every form sheet fits 411dp and 360dp phones, in both languages |
 | `profile_test` | v1 → v2 database upgrade, saved settings, profile screen |
 | `semesters_test` | GPA input (Persian digits), archive rules, end-of-term flow, archived semesters |
+| `onboarding_test` | onboarding flows (live language/theme, skip, returning users), layouts, splash |
 | `notifications_test` | reminder planning rules, rescheduling on edit/complete, exact-timing fallback, v2 → v3 upgrade, screens |
 
 ### Regenerating the screenshots
@@ -207,7 +212,7 @@ On an unrestricted network none of this is needed.
 - [x] Profile, and remembering theme / language across restarts
 - [x] Semester management — archive, history, end-of-term flow
 - [x] Local notifications and reminders
-- [ ] Onboarding
+- [x] Splash and onboarding
 - [ ] JSON export / backup (format in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) §3)
 - [x] Bundled font: Vazirmatn (Persian + Latin)
 - [ ] Jalali date picker

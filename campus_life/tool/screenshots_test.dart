@@ -11,12 +11,15 @@ import 'dart:ui' as ui;
 
 import 'package:campus_life/data/database.dart';
 import 'package:campus_life/main.dart';
+import 'package:campus_life/core/theme/app_theme.dart';
 import 'package:campus_life/providers.dart';
+import 'package:campus_life/ui/screens/onboarding/splash_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -231,6 +234,7 @@ void main() {
     String name, {
     String lang = 'fa',
     ThemeMode theme = ThemeMode.light,
+    bool onboarded = true,
     Future<void> Function(Future<void> Function() settle)? navigate,
   }) async {
     // Real shadows instead of the test framework's black outlines
@@ -243,7 +247,12 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     await tester.runAsync(() => _seed(db));
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue({
+          if (onboarded) OnboardingNotifier.key: 'true',
+        }),
+      ],
     );
     container.read(localeProvider.notifier).set(Locale(lang));
     container.read(themeModeProvider.notifier).set(theme);
@@ -350,4 +359,67 @@ void main() {
       },
     ),
   );
+
+  testWidgets(
+    'onboarding welcome',
+    (t) => shot(t, 'onboarding_1', onboarded: false),
+  );
+
+  testWidgets(
+    'onboarding language and theme',
+    (t) => shot(
+      t,
+      'onboarding_2',
+      onboarded: false,
+      navigate: (settle) async {
+        await t.tap(find.text('شروع'));
+        await settle();
+      },
+    ),
+  );
+
+  for (final (name, mode) in [
+    ('splash', ThemeMode.light),
+    ('splash_dark', ThemeMode.dark),
+  ]) {
+    testWidgets(name, (tester) async {
+      debugDisableShadows = false;
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: mode,
+            locale: const Locale('fa'),
+            supportedLocales: const [Locale('fa'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: const SplashScreen(),
+          ),
+        ),
+      );
+      // The progress bar animates forever: render a fixed moment.
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/logo.png'),
+          key.currentContext!,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.runAsync(() async {
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 1.75 / 2.625 * 2);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$outDir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+      debugDisableShadows = true;
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

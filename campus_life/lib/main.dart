@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
@@ -7,49 +8,140 @@ import 'data/database.dart';
 import 'providers.dart';
 import 'services/notifications.dart';
 import 'ui/navigation.dart';
+import 'ui/screens/onboarding/onboarding_screen.dart';
+import 'ui/screens/onboarding/splash_screen.dart';
 import 'ui/shell.dart';
 
+/// Start-up, in three stages:
+/// 1. The native splash (logo on the app background) stays up while the
+///    database opens and saved settings are read — quick.
+/// 2. The designed splash shows, already in the saved theme and language,
+///    while notifications are set up (at least [_minSplash]).
+/// 3. It fades into onboarding (fresh installs) or the app.
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Open the database and read settings before the first frame, so the app
-  // starts directly in the saved theme and language (no flash of defaults).
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
   final db = AppDatabase();
   final settings = await db.getAllSettings();
+  runApp(_Bootstrap(db: db, settings: settings));
+}
 
-  // Notifications: set up before the first frame so a tap that launched the
-  // app can be handled. A failure here must never stop the app from opening.
-  final NotificationGateway notifications = PluginNotificationGateway();
-  String? launchPayload;
-  try {
-    await notifications.init(onTap: (p) => openReminderTarget(p, db));
-    launchPayload = await notifications.launchPayload();
-  } catch (e) {
-    debugPrint('Notification setup failed: $e');
+const _minSplash = Duration(milliseconds: 1200);
+
+class _Bootstrap extends StatefulWidget {
+  const _Bootstrap({required this.db, required this.settings});
+  final AppDatabase db;
+  final Map<String, String> settings;
+
+  @override
+  State<_Bootstrap> createState() => _BootstrapState();
+}
+
+class _BootstrapState extends State<_Bootstrap> {
+  ({
+    NotificationGateway notifications,
+    Map<String, String> settings,
+    String? launchPayload,
+  })?
+  _ready;
+
+  @override
+  void initState() {
+    super.initState();
+    // The designed splash is ready to paint: hand over from the native one.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => FlutterNativeSplash.remove(),
+    );
+    _start();
   }
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(settings),
-        notificationGatewayProvider.overrideWithValue(notifications),
-      ],
-      child: const CampusLifeApp(),
-    ),
-  );
+  Future<void> _start() async {
+    final db = widget.db;
+    final settings = {...widget.settings};
+    final minDelay = Future<void>.delayed(_minSplash);
 
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-    if (launchPayload != null) await openReminderTarget(launchPayload, db);
-    // Ask for notification permission once (Android 13+ / iOS show a prompt).
-    if (settings['notif.asked'] == null) {
-      await db.setSetting('notif.asked', 'true');
-      try {
-        await notifications.requestPermission();
-      } catch (e) {
-        debugPrint('Notification permission request failed: $e');
-      }
+    // Existing installs (they already have a semester) skip onboarding.
+    if (settings[OnboardingNotifier.key] != 'true' &&
+        await db.select(db.semesters).get().then((s) => s.isNotEmpty)) {
+      settings[OnboardingNotifier.key] = 'true';
+      await db.setSetting(OnboardingNotifier.key, 'true');
     }
-  });
+
+    // A failure here must never stop the app from opening.
+    final NotificationGateway notifications = PluginNotificationGateway();
+    String? launchPayload;
+    try {
+      await notifications.init(onTap: (p) => openReminderTarget(p, db));
+      launchPayload = await notifications.launchPayload();
+    } catch (e) {
+      debugPrint('Notification setup failed: $e');
+    }
+
+    await minDelay;
+    if (!mounted) return;
+    setState(
+      () => _ready = (
+        notifications: notifications,
+        settings: settings,
+        launchPayload: launchPayload,
+      ),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final payload = _ready?.launchPayload;
+      if (payload != null) await openReminderTarget(payload, db);
+      // After onboarding, the prompt waits until onboarding finishes.
+      if (settings[OnboardingNotifier.key] == 'true') {
+        await requestNotificationPermissionOnce(db, notifications);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _ready;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      child: ready == null
+          ? _SplashApp(settings: widget.settings)
+          : ProviderScope(
+              key: const ValueKey('app'),
+              overrides: [
+                databaseProvider.overrideWithValue(widget.db),
+                initialSettingsProvider.overrideWithValue(ready.settings),
+                notificationGatewayProvider.overrideWithValue(
+                  ready.notifications,
+                ),
+              ],
+              child: const CampusLifeApp(),
+            ),
+    );
+  }
+}
+
+/// The designed splash in the saved theme and language (no providers yet).
+class _SplashApp extends StatelessWidget {
+  const _SplashApp({required this.settings});
+  final Map<String, String> settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = switch (settings[SettingKeys.themeMode]) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: mode,
+      locale: Locale(settings[SettingKeys.locale] ?? 'fa'),
+      supportedLocales: const [Locale('fa'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: const SplashScreen(),
+    );
+  }
 }
 
 class CampusLifeApp extends ConsumerWidget {
@@ -70,7 +162,9 @@ class CampusLifeApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       supportedLocales: const [Locale('fa'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const AppShell(),
+      home: ref.watch(onboardingDoneProvider)
+          ? const AppShell()
+          : const OnboardingScreen(),
     );
   }
 }

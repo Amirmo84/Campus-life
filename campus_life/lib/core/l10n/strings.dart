@@ -401,6 +401,25 @@ class S {
   String daysAgo(int n) => _t('$n روز پیش', '$n days ago');
   String get justNow => _t('همین حالا', 'Just now');
 
+  // Splash & onboarding
+  String get loading => _t('در حال بارگذاری...', 'Loading…');
+  String get appNameLocal => _t('کمپس‌لایف', 'CampusLife');
+  String get onboardingTagline =>
+      _t('مدیریت آفلاین زندگی دانشگاهی', 'Your university life, offline');
+  String get onboardingBody => _t(
+    'کلاس‌ها، تکالیف، پروژه‌ها و امتحانات خود را بدون نیاز به اینترنت مدیریت کنید.',
+    'Manage your classes, assignments, projects and exams — no internet needed.',
+  );
+  String get start => _t('شروع', 'Get started');
+  String get skipSetup => _t('ورود بدون تنظیمات', 'Skip setup');
+  String get languageAndTheme => _t('زبان و پوسته', 'Language & theme');
+  String get languageAndThemeHint => _t(
+    'زبان و ظاهر برنامه را انتخاب کنید.',
+    'Choose the app\'s language and look.',
+  );
+  String get appThemeLabel => _t('پوسته برنامه:', 'Theme:');
+  String get startUsing => _t('شروع استفاده', 'Start using');
+
   String status(AssignmentStatus s) => switch (s) {
     AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),
     AssignmentStatus.inProgress => _t('در حال انجام', 'In progress'),

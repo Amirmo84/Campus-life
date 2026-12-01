@@ -118,6 +118,9 @@ lib/
         ├── events/
         │   ├── event_form_sheet.dart   Add / edit / delete an event
         │   └── events_screen.dart      All events, upcoming and past
+        ├── onboarding/
+        │   ├── splash_screen.dart          Designed splash (logo card, progress bar)
+        │   └── onboarding_screen.dart      Welcome + language & theme
         ├── notifications/
         │   ├── notifications_screen.dart        Upcoming + recent, one card per item
         │   └── notification_settings_screen.dart Which reminders, lead time, test, exact timing
@@ -465,9 +468,15 @@ recent history) · Reminders & notifications screen (design SCR_07), settings
 (per type, default lead time, test notification), dashboard bell with badge ·
 tapping a notification opens the course tab / event, also on cold start
 
+**Phase 8 — Splash & onboarding ✅**
+`flutter_native_splash` launch screen (light/dark, Android 12+) → designed
+splash (SCR_Sup_00) shown while `main` sets up notifications, already in the saved
+theme/language → onboarding (SCR_Sup_01/02: welcome, language & theme cards that
+apply live, skip) on fresh installs only; existing installs skip it ·
+notification permission is asked after onboarding · fonts: Vazirmatn bundled
+
 **Next phases**
 
-- [ ] Onboarding
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
 - [x] Font: Vazirmatn bundled in `assets/fonts` (one family for Persian and English; the design's B Nazanin isn't freely licensed)
 - [ ] Jalali date picker

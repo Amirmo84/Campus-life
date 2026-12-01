@@ -45,6 +45,8 @@ dependencies:
   flutter_local_notifications: ^23.0.3
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
+  flutter_native_splash: ^2.4.8
+  smooth_page_indicator: ^3.0.0
 
 dev_dependencies:
   flutter_test:
@@ -117,3 +119,15 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Native launch splash (shown before Flutter starts). Regenerate with:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F8FAFC"
+  color_dark: "#10141D"
+  image: assets/splash/splash_logo.png
+  android_12:
+    image: assets/splash/splash_android12.png
+    color: "#F8FAFC"
+    color_dark: "#10141D"
+  web: false
