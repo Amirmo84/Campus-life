@@ -11,6 +11,7 @@ import '../shell.dart';
 import '../widgets/common.dart';
 import 'course_details/course_details_screen.dart';
 import 'notifications/notifications_screen.dart';
+import 'search/search_screen.dart';
 import 'semesters/semester_form_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -119,6 +120,13 @@ class _DashboardBody extends ConsumerWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: s.searchTitle,
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
             ),
             const _NotificationsBell(),
           ],

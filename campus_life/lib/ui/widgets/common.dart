@@ -90,23 +90,22 @@ class AccentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The stripe is a start-edge border (it flips in RTL), not a measured
+    // column: IntrinsicHeight mis-measured expanding content such as a
+    // project's phase list and overflowed.
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 4, color: accent),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(Space.s16),
-                  child: child,
-                ),
-              ),
-            ],
+        child: Container(
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: accent, width: 4),
+            ),
           ),
+          // Container adds the border's width to this padding itself.
+          padding: const EdgeInsets.all(Space.s16),
+          child: child,
         ),
       ),
     );

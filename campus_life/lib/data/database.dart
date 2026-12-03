@@ -70,6 +70,8 @@ class AssignmentView {
 
 typedef ExamWithCourse = ({Exam exam, Course course});
 
+typedef ProjectWithCourse = ({Project project, Course course});
+
 typedef PhaseWithCourse = ({
   ProjectPhase phase,
   Project project,
@@ -644,6 +646,19 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteTask(int id) =>
       (delete(projectTasks)..where((t) => t.id.equals(id))).go();
+
+  /// Every project of a semester with its course (used by search).
+  Stream<List<ProjectWithCourse>> watchSemesterProjects(int semesterId) {
+    final q = select(projects).join([
+      innerJoin(courses, courses.id.equalsExp(projects.courseId)),
+    ])..where(courses.semesterId.equals(semesterId));
+    return q.watch().map(
+      (rows) => [
+        for (final r in rows)
+          (project: r.readTable(projects), course: r.readTable(courses)),
+      ],
+    );
+  }
 
   /// Every project phase of a semester, with its project and course
   /// (used by the calendar).

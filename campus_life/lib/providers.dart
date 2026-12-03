@@ -64,6 +64,10 @@ final phasesProvider = StreamProvider<List<PhaseWithCourse>>(
   (ref) => _forActiveSemester(ref, (db, id) => db.watchSemesterPhases(id)),
 );
 
+final projectsProvider = StreamProvider<List<ProjectWithCourse>>(
+  (ref) => _forActiveSemester(ref, (db, id) => db.watchSemesterProjects(id)),
+);
+
 final eventsProvider = StreamProvider<List<Event>>(
   (ref) => ref.watch(databaseProvider).watchEvents(),
 );

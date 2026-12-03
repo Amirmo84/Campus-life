@@ -362,6 +362,20 @@ void main() {
   );
 
   testWidgets(
+    'search',
+    (t) => shot(
+      t,
+      'search',
+      navigate: (settle) async {
+        await t.tap(find.byIcon(Icons.search_rounded));
+        await settle();
+        await t.enterText(find.byType(TextField), 'AVL');
+        await settle();
+      },
+    ),
+  );
+
+  testWidgets(
     'onboarding welcome',
     (t) => shot(t, 'onboarding_1', onboarded: false),
   );

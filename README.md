@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-149%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-160%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -31,6 +31,8 @@ SQLite database on the phone.
 | <img src="docs/screenshots/dashboard.png" width="250" /> | <img src="docs/screenshots/course_details.png" width="250" /> | <img src="docs/screenshots/timetable.png" width="250" /> |
 | **Academic calendar** | **Reminders** | **Dark mode** |
 | <img src="docs/screenshots/calendar.png" width="250" /> | <img src="docs/screenshots/notifications.png" width="250" /> | <img src="docs/screenshots/dashboard_dark.png" width="250" /> |
+| **Search** | **Jalali date picker** | |
+| <img src="docs/screenshots/search.png" width="250" /> | <img src="docs/screenshots/date_picker.png" width="250" /> | |
 | **English (LTR)** | **Splash** | **Onboarding** |
 | <img src="docs/screenshots/dashboard_en.png" width="250" /> | <img src="docs/screenshots/splash.png" width="250" /> | <img src="docs/screenshots/onboarding_2.png" width="250" /> |
 
@@ -69,6 +71,10 @@ by name.
 **🚀 Splash & onboarding** — a native launch splash hands over to the designed
 splash (in your saved theme and language) while the app starts; first launch
 shows a two-step welcome with language and theme cards that apply live.
+
+**🔎 Search** — one box over courses, assignments, projects, exams, classes and
+events, with filter chips; forgiving of how Persian is typed (half-spaces, Arabic
+ي/ك, Persian or Latin digits, any word order).
 
 **🔔 Reminders** — local notifications, no server: assignment deadlines (at your
 default lead time and 1 hour before), project phases, exams (3 days, 1 day and
@@ -122,7 +128,7 @@ applied before the first frame.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   149 unit, database and widget tests
+│   ├── test/                          #   160 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -175,6 +181,8 @@ flutter test --timeout 30s
 | `profile_test` | v1 → v2 database upgrade, saved settings, profile screen |
 | `semesters_test` | GPA input (Persian digits), archive rules, end-of-term flow, archived semesters |
 | `onboarding_test` | onboarding flows (live language/theme, skip, returning users), layouts, splash |
+| `search_test` | Persian-aware matching and ranking, filter chips, opening results |
+| `date_picker_test` | Jalali/Gregorian months, ranges, cancel, semester form |
 | `notifications_test` | reminder planning rules, rescheduling on edit/complete, exact-timing fallback, v2 → v3 upgrade, screens |
 
 ### Regenerating the screenshots
@@ -216,6 +224,8 @@ On an unrestricted network none of this is needed.
 - [x] Data management: JSON backup and restore (format in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) §3)
 - [x] Bundled font: Vazirmatn (Persian + Latin)
 - [x] Jalali date picker (Gregorian in English), shared by every form
+- [x] Global search
+- [ ] Lock screen (PIN / fingerprint)
 
 ---
 

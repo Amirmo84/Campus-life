@@ -284,10 +284,16 @@ void main() {
           await see('HW3');
 
           // Week view still shows today's agenda and fits.
+          // Scroll back up to the toggle (it must be fully on screen).
           final week = find.text(en ? 'Week' : 'هفتگی');
-          await tester.ensureVisible(week);
+          await tester.drag(list.first, const Offset(0, 2000));
+          await settle(tester);
           await tester.tap(week);
           await settle(tester);
+          final toggle = tester.widget<SegmentedButton<bool>>(
+            find.byType(SegmentedButton<bool>),
+          );
+          expect(toggle.selected, {true}); // week mode is really on
           expect(find.text('Data Structures'), findsWidgets);
           expect(tester.takeException(), isNull);
 

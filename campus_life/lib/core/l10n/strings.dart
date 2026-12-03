@@ -483,6 +483,21 @@ class S {
   String get appThemeLabel => _t('پوسته برنامه:', 'Theme:');
   String get startUsing => _t('شروع استفاده', 'Start using');
 
+  // Global search
+  String get searchTitle => _t('جستجوی سراسری', 'Search');
+  String get searchSubtitle =>
+      _t('دروس، تمارین و آزمون‌ها', 'Courses, assignments and exams');
+  String get searchHint => _t('جستجو...', 'Search…');
+  String get searchEmptyHint => _t(
+    'در دروس، تمرین‌ها، پروژه‌ها، آزمون‌ها، کلاس‌ها و رویدادها جستجو کنید',
+    'Search courses, assignments, projects, exams, classes and events',
+  );
+  String get noResults => _t('نتیجه‌ای یافت نشد', 'No results');
+  String get all => _t('همه', 'All');
+  String get kindCourse => _t('درس', 'Course');
+  String get kindProject => _t('پروژه', 'Project');
+  String get classesPlural => _t('کلاس‌ها', 'Classes');
+
   String status(AssignmentStatus s) => switch (s) {
     AssignmentStatus.notStarted => _t('شروع‌نشده', 'Not started'),
     AssignmentStatus.inProgress => _t('در حال انجام', 'In progress'),

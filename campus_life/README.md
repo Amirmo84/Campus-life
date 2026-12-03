@@ -94,7 +94,8 @@ lib/
 │   ├── assignment_status.dart    Pure business rule: how an assignment's status is calculated
 │   ├── timetable.dart            Pure rules: "HH:mm" ↔ minutes, overlap / clash detection
 │   ├── agenda.dart               Pure: merge everything on a day into one timeline, filters, markers
-│   └── reminders.dart            Pure: which reminder notifications should exist right now
+│   ├── reminders.dart            Pure: which reminder notifications should exist right now
+│   └── search.dart               Pure: Persian-aware global search and ranking
 │
 ├── services/
 │   ├── notifications.dart        NotificationGateway: plugin wrapper (and a no-op for tests)
@@ -122,6 +123,8 @@ lib/
         ├── onboarding/
         │   ├── splash_screen.dart          Designed splash (logo card, progress bar)
         │   └── onboarding_screen.dart      Welcome + language & theme
+        ├── search/
+        │   └── search_screen.dart       Global search: chips with counts, typed badges
         ├── notifications/
         │   ├── notifications_screen.dart        Upcoming + recent, one card per item
         │   └── notification_settings_screen.dart Which reminders, lead time, test, exact timing
