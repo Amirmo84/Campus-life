@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/database.dart';
 import 'domain/agenda.dart';
 import 'domain/reminders.dart';
+import 'services/backup_files.dart';
 import 'services/notifications.dart';
 import 'services/reminder_sync.dart';
 
@@ -276,6 +277,17 @@ final reminderSchedulerProvider = Provider<void>((ref) {
   });
   ref.onDispose(timer.cancel);
 });
+
+// ───────────────────────── Data management ─────────────────────────
+
+final dataStatsProvider = StreamProvider<DataStats>(
+  (ref) => ref.watch(databaseProvider).watchDataStats(),
+);
+
+/// Saving/opening backup files; tests replace it with a fake.
+final backupFilesProvider = Provider<BackupFiles>(
+  (_) => const PlatformBackupFiles(),
+);
 
 // ───────────────────────── Per-course (Course Details) ─────────────────────────
 

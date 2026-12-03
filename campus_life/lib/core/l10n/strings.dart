@@ -279,6 +279,68 @@ class S {
   );
   String get appVersion => _t('CampusLife نسخه ۱.۰.۰', 'CampusLife v1.0.0');
 
+  // Data management (SCR_09)
+  String get dataManagement => _t('مدیریت داده‌ها', 'Data management');
+  String get dataManagementSubtitle =>
+      _t('ذخیره‌سازی آفلاین', 'Offline storage');
+  String get backupAndRestore =>
+      _t('پشتیبان‌گیری و بازیابی', 'Backup & restore');
+  String get localPrivacy => _t('حریم خصوصی محلی', 'Local privacy');
+  String get localPrivacyBody => _t(
+    'تمام داده‌ها روی گوشی شما ذخیره می‌شوند.',
+    'All your data is stored on your phone.',
+  );
+  String get storageStatus => _t('وضعیت حافظه:', 'Storage:');
+  String fileSize(int bytes) {
+    if (bytes < 1024 * 1024) {
+      final kb = (bytes / 1024).ceil();
+      return _t('$kb کیلوبایت', '$kb KB');
+    }
+    final mb = (bytes / (1024 * 1024)).toStringAsFixed(1);
+    return _t('$mb مگابایت', '$mb MB');
+  }
+
+  String storageLine(String size, int courses, int assignments) => _t(
+    '$size • $courses درس • $assignments تمرین',
+    '$size • $courses courses • $assignments assignments',
+  );
+  String get exportBackup => _t('خروجی پشتیبان:', 'Backup export:');
+  String get exportBackupHint => _t(
+    'همه نیم‌سال‌ها، دروس، تکالیف، امتحانات، پروژه‌ها، رویدادها و تنظیمات',
+    'All semesters, courses, assignments, exams, projects, events and settings',
+  );
+  String get downloadJson => _t('دریافت فایل JSON', 'Download JSON file');
+  String get restoreData => _t('بازیابی اطلاعات:', 'Restore data:');
+  String get restoreDataHint => _t(
+    'اطلاعات فعلی با محتوای فایل پشتیبان جایگزین می‌شود.',
+    'Your current data is replaced by the backup.',
+  );
+  String get chooseJson => _t('انتخاب فایل JSON', 'Choose JSON file');
+  String get backupSaved => _t('فایل پشتیبان ذخیره شد', 'Backup saved');
+  String get backupSuccessTitle => _t('پشتیبان‌گیری موفق', 'Backup successful');
+  String backupSuccessBody(String fileName) =>
+      _t('فایل $fileName ذخیره شد.', '$fileName was saved.');
+  String get restoreConfirmTitle =>
+      _t('بازیابی این پشتیبان؟', 'Restore this backup?');
+  String restoreConfirmBody(int semesters, int courses, int assignments) => _t(
+    'این فایل شامل $semesters نیم‌سال، $courses درس و $assignments تمرین است. همه اطلاعات فعلی با آن جایگزین می‌شود و این کار قابل بازگشت نیست.',
+    'This file has $semesters semesters, $courses courses and $assignments assignments. All current data will be replaced, and this can\'t be undone.',
+  );
+  String backupDate(String date) =>
+      _t('تاریخ پشتیبان: $date', 'Backed up on $date');
+  String get restore => _t('بازیابی', 'Restore');
+  String get restoreSuccessTitle => _t('بازیابی موفق', 'Restore complete');
+  String get restoreSuccessBody => _t(
+    'اطلاعات از فایل پشتیبان بازیابی شد.',
+    'Your data was restored from the backup.',
+  );
+  String get invalidBackup => _t(
+    'این فایل، پشتیبان معتبر CampusLife نیست.',
+    "This file isn't a valid CampusLife backup.",
+  );
+  String get fileAccessFailed =>
+      _t('دسترسی به فایل ممکن نشد.', "Couldn't access the file.");
+
   // Semester management
   String get semesters => _t('مدیریت نیم‌سال‌ها', 'Semesters');
   String get semestersSubtitle => _t('آرشیو و ترم جدید', 'Archive & new term');

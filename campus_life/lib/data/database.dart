@@ -19,6 +19,20 @@ abstract final class SettingKeys {
   static const faculty = 'profile.faculty';
 }
 
+class DataStats {
+  const DataStats({
+    required this.bytes,
+    required this.semesters,
+    required this.courses,
+    required this.assignments,
+    required this.exams,
+    required this.projects,
+    required this.events,
+  });
+  final int bytes;
+  final int semesters, courses, assignments, exams, projects, events;
+}
+
 typedef SessionWithCourse = ({TimetableSession session, Course course});
 
 /// Converts a session into the shape used by the pure timetable rules.
@@ -146,6 +160,35 @@ class AppDatabase extends _$AppDatabase {
         for (final e in values.entries) {
           await setSetting(e.key, e.value);
         }
+      });
+
+  // ───────────────────────── Storage stats ─────────────────────────
+
+  /// Database size and how much is stored, for Data management (SCR_09).
+  Stream<DataStats> watchDataStats() =>
+      customSelect(
+        'SELECT '
+        '(SELECT COUNT(*) FROM semesters) AS semesters, '
+        '(SELECT COUNT(*) FROM courses) AS courses, '
+        '(SELECT COUNT(*) FROM assignments) AS assignments, '
+        '(SELECT COUNT(*) FROM exams) AS exams, '
+        '(SELECT COUNT(*) FROM projects) AS projects, '
+        '(SELECT COUNT(*) FROM events) AS events',
+        readsFrom: {semesters, courses, assignments, exams, projects, events},
+      ).watchSingle().asyncMap((row) async {
+        final pages = await customSelect('PRAGMA page_count').getSingle();
+        final pageSize = await customSelect('PRAGMA page_size').getSingle();
+        return DataStats(
+          bytes:
+              (pages.data.values.first as int) *
+              (pageSize.data.values.first as int),
+          semesters: row.read<int>('semesters'),
+          courses: row.read<int>('courses'),
+          assignments: row.read<int>('assignments'),
+          exams: row.read<int>('exams'),
+          projects: row.read<int>('projects'),
+          events: row.read<int>('events'),
+        );
       });
 
   // ───────────────────────── Notification log ─────────────────────────

@@ -66,22 +66,37 @@ class ReminderSync {
   }
 
   /// Shows a notification right away and records it in the history.
-  Future<void> sendTest(String languageCode) async {
+  Future<void> sendTest(String languageCode) {
+    final s = S.forLanguage(languageCode);
+    return showNow(
+      languageCode,
+      title: s.testNotificationTitle,
+      body: s.testNotificationBody,
+    );
+  }
+
+  /// Shows a system notification (test, backup result…) right away and
+  /// records it in the history.
+  Future<void> showNow(
+    String languageCode, {
+    required String title,
+    required String body,
+  }) async {
     final s = S.forLanguage(languageCode);
     final now = DateTime.now();
     final id = 90000000 + now.millisecondsSinceEpoch % 1000000;
     await gateway.showNow(
       id: id,
-      title: s.testNotificationTitle,
-      body: s.testNotificationBody,
+      title: title,
+      body: body,
       channel: (name: s.channelName, description: s.channelDescription),
     );
     await db.logNotification(
       NotificationLogCompanion.insert(
         notificationId: id,
         kind: ReminderKind.system.name,
-        title: s.testNotificationTitle,
-        body: s.testNotificationBody,
+        title: title,
+        body: body,
         fireAt: now,
       ),
     );

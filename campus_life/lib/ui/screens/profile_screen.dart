@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../providers.dart';
 import '../widgets/forms.dart';
+import 'data_management_screen.dart';
 import 'notifications/notifications_screen.dart';
 import 'semesters/semesters_screen.dart';
 
@@ -91,6 +92,22 @@ class ProfileScreen extends ConsumerWidget {
               ),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SemestersScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.s12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(Icons.storage_rounded, color: scheme.primary),
+              title: Text(s.dataManagement),
+              subtitle: Text(s.backupAndRestore),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DataManagementScreen()),
               ),
             ),
           ),
