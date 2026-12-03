@@ -8,6 +8,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/numbers.dart';
 import '../../../data/database.dart';
 import '../../../providers.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/forms.dart';
 
 /// Opens the sheet that starts a new semester. Starting one archives the
@@ -51,12 +52,9 @@ class _SemesterFormSheetState extends ConsumerState<SemesterFormSheet> {
   }
 
   Future<void> _pick(bool start) async {
-    // TODO: swap for a Jalali date picker (persian_datetime_picker).
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
-      initialDate: start ? _start : _end,
-      firstDate: DateTime(2015),
-      lastDate: DateTime(2040),
+      initial: start ? _start : _end,
     );
     if (picked == null) return;
     setState(() {

@@ -3,20 +3,16 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
+import 'date_picker.dart';
 
-/// Opens a date picker followed by a time picker.
-/// TODO: swap for a Jalali picker (persian_datetime_picker).
+/// Opens the app's date picker (Jalali for Persian) and then a 24-hour
+/// time picker.
 Future<DateTime?> pickDateTime(BuildContext context, DateTime initial) async {
-  final date = await showDatePicker(
-    context: context,
-    initialDate: initial,
-    firstDate: DateTime(2020),
-    lastDate: DateTime(2040),
-  );
+  final date = await showAppDatePicker(context: context, initial: initial);
   if (date == null || !context.mounted) return null;
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(initial),
+  final time = await showAppTimePicker(
+    context,
+    TimeOfDay.fromDateTime(initial),
   );
   if (time == null) return null;
   return DateTime(date.year, date.month, date.day, time.hour, time.minute);

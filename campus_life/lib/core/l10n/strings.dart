@@ -73,6 +73,7 @@ class S {
   // Common
   String get save => _t('ذخیره', 'Save');
   String get cancel => _t('انصراف', 'Cancel');
+  String get ok => _t('تأیید', 'OK');
 
   // Profile / settings
   String get settings => _t('تنظیمات', 'Settings');

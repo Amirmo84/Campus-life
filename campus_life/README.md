@@ -109,6 +109,7 @@ lib/
     ├── shell.dart                Bottom navigation with 5 tabs
     ├── widgets/common.dart       Shared widgets: StatusChip, AccentCard, SectionHeader…
     ├── widgets/forms.dart        FormSheet, DateTimeField, confirmDelete
+    ├── widgets/date_picker.dart  Jalali (fa) / Gregorian (en) date picker, 24-hour time picker
     └── screens/
         ├── dashboard_screen.dart Home tab: summary numbers, today's classes, deadlines, exams
         ├── courses_screen.dart   Course list (tap → details)
@@ -479,7 +480,6 @@ notification permission is asked after onboarding · fonts: Vazirmatn bundled
 
 - [ ] JSON export and backup (format in `DATABASE_SCHEMA.md` §3)
 - [x] Font: Vazirmatn bundled in `assets/fonts` (one family for Persian and English; the design's B Nazanin isn't freely licensed)
-- [ ] Jalali date picker
 
 ---
 

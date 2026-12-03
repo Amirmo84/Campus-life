@@ -9,6 +9,7 @@ import '../../../data/database.dart';
 import '../../../domain/timetable.dart';
 import '../../../providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/forms.dart';
 
 /// Add a weekly session, or edit/delete [initial]. Warns live about clashes
@@ -40,13 +41,9 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
 
   Future<void> _pickTime(bool isStart) async {
     final current = isStart ? _start : _end;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+    final picked = await showAppTimePicker(
+      context,
+      TimeOfDay(hour: current ~/ 60, minute: current % 60),
     );
     if (picked == null) return;
     final m = picked.hour * 60 + picked.minute;

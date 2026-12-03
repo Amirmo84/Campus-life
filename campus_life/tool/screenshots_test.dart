@@ -14,6 +14,7 @@ import 'package:campus_life/main.dart';
 import 'package:campus_life/core/theme/app_theme.dart';
 import 'package:campus_life/providers.dart';
 import 'package:campus_life/ui/screens/onboarding/splash_screen.dart';
+import 'package:campus_life/ui/widgets/date_picker.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -378,9 +379,23 @@ void main() {
     ),
   );
 
-  for (final (name, mode) in [
-    ('splash', ThemeMode.light),
-    ('splash_dark', ThemeMode.dark),
+  for (final (name, mode, Widget home) in [
+    ('splash', ThemeMode.light, const SplashScreen()),
+    ('splash_dark', ThemeMode.dark, const SplashScreen()),
+    (
+      'date_picker',
+      ThemeMode.light,
+      Scaffold(
+        backgroundColor: Colors.black54,
+        body: Center(
+          child: AppDatePickerDialog(
+            initial: DateTime.now(),
+            first: DateTime(2015),
+            last: DateTime(2040),
+          ),
+        ),
+      ),
+    ),
   ]) {
     testWidgets(name, (tester) async {
       debugDisableShadows = false;
@@ -399,7 +414,7 @@ void main() {
             locale: const Locale('fa'),
             supportedLocales: const [Locale('fa'), Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            home: const SplashScreen(),
+            home: home,
           ),
         ),
       );
