@@ -3,14 +3,14 @@ package com.campuslife.campus_life
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /// Backup files (Data management screen): the system "save as" and "open"
 /// dialogs of the Storage Access Framework, so the user can pick Downloads,
 /// Drive, etc. and the app needs no storage permission.
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
     private var pendingContent: String? = null
 

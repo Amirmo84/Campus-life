@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-160%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-173%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -31,8 +31,8 @@ SQLite database on the phone.
 | <img src="docs/screenshots/dashboard.png" width="250" /> | <img src="docs/screenshots/course_details.png" width="250" /> | <img src="docs/screenshots/timetable.png" width="250" /> |
 | **Academic calendar** | **Reminders** | **Dark mode** |
 | <img src="docs/screenshots/calendar.png" width="250" /> | <img src="docs/screenshots/notifications.png" width="250" /> | <img src="docs/screenshots/dashboard_dark.png" width="250" /> |
-| **Search** | **Jalali date picker** | |
-| <img src="docs/screenshots/search.png" width="250" /> | <img src="docs/screenshots/date_picker.png" width="250" /> | |
+| **Search** | **Jalali date picker** | **App lock** |
+| <img src="docs/screenshots/search.png" width="250" /> | <img src="docs/screenshots/date_picker.png" width="250" /> | <img src="docs/screenshots/lock.png" width="250" /> |
 | **English (LTR)** | **Splash** | **Onboarding** |
 | <img src="docs/screenshots/dashboard_en.png" width="250" /> | <img src="docs/screenshots/splash.png" width="250" /> | <img src="docs/screenshots/onboarding_2.png" width="250" /> |
 
@@ -128,7 +128,7 @@ applied before the first frame.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   160 unit, database and widget tests
+│   ├── test/                          #   173 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -225,7 +225,7 @@ On an unrestricted network none of this is needed.
 - [x] Bundled font: Vazirmatn (Persian + Latin)
 - [x] Jalali date picker (Gregorian in English), shared by every form
 - [x] Global search
-- [ ] Lock screen (PIN / fingerprint)
+- [x] Lock screen (PIN / fingerprint)
 
 ---
 

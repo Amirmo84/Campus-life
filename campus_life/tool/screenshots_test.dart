@@ -9,6 +9,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:campus_life/services/app_lock.dart';
 import 'package:campus_life/data/database.dart';
 import 'package:campus_life/main.dart';
 import 'package:campus_life/core/theme/app_theme.dart';
@@ -236,6 +237,7 @@ void main() {
     String lang = 'fa',
     ThemeMode theme = ThemeMode.light,
     bool onboarded = true,
+    bool locked = false,
     Future<void> Function(Future<void> Function() settle)? navigate,
   }) async {
     // Real shadows instead of the test framework's black outlines
@@ -247,11 +249,21 @@ void main() {
 
     final db = AppDatabase(NativeDatabase.memory());
     await tester.runAsync(() => _seed(db));
+    // PIN 1234 with fingerprint, as in design SCR_Sup_06.
+    final lock = <String, String>{
+      if (locked) ...{
+        LockKeys.salt: 's',
+        LockKeys.pinHash: hashPin('1234', 's'),
+        LockKeys.biometric: 'true',
+      },
+    };
+    if (locked) await tester.runAsync(() => db.setSettings(lock));
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
         initialSettingsProvider.overrideWithValue({
           if (onboarded) OnboardingNotifier.key: 'true',
+          ...lock,
         }),
       ],
     );
@@ -373,6 +385,28 @@ void main() {
         await settle();
       },
     ),
+  );
+
+  testWidgets(
+    'lock screen',
+    (t) => shot(
+      t,
+      'lock',
+      locked: true,
+      navigate: (settle) async {
+        for (final d in ['۲', '۵']) {
+          await t.tap(find.text(d));
+          await t.pump();
+        }
+        // Let the key's press highlight fade.
+        await t.pump(const Duration(seconds: 1));
+      },
+    ),
+  );
+
+  testWidgets(
+    'lock screen dark',
+    (t) => shot(t, 'lock_dark', locked: true, theme: ThemeMode.dark),
   );
 
   testWidgets(

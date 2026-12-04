@@ -25,6 +25,11 @@ abstract final class Backup {
     SettingKeys.locale,
   };
 
+  /// [_deviceKeys], plus the app lock's PIN (`lock.*`): restoring a backup
+  /// must never lock you out with a PIN from another phone.
+  static bool isDeviceKey(String key) =>
+      _deviceKeys.contains(key) || key.startsWith('lock.');
+
   /// "campuslife-backup-2026-12-01.json"
   static String fileName(DateTime now) {
     String two(int n) => n.toString().padLeft(2, '0');
@@ -177,7 +182,7 @@ abstract final class Backup {
       ],
       'settings': {
         for (final e in settings.entries)
-          if (!_deviceKeys.contains(e.key)) e.key: e.value,
+          if (!isDeviceKey(e.key)) e.key: e.value,
       },
     };
   }
@@ -316,7 +321,7 @@ class BackupData {
       ],
       settings = {
         for (final e in r.optMap('settings').entries)
-          if (!Backup._deviceKeys.contains(e.key) && e.value is String)
+          if (!Backup.isDeviceKey(e.key) && e.value is String)
             e.key: e.value as String,
       };
 

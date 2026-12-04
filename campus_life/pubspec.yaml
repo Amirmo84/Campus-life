@@ -47,6 +47,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   flutter_native_splash: ^2.4.8
   smooth_page_indicator: ^3.0.0
+  local_auth: ^3.0.2
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

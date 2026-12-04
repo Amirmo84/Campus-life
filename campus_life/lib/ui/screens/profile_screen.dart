@@ -5,8 +5,10 @@ import '../../core/l10n/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../providers.dart';
+import '../../services/app_lock.dart';
 import '../widgets/forms.dart';
 import 'data_management_screen.dart';
+import 'lock/lock_screen.dart';
 import 'notifications/notifications_screen.dart';
 import 'semesters/semesters_screen.dart';
 
@@ -148,6 +150,9 @@ class ProfileScreen extends ConsumerWidget {
             onSelectionChanged: (v) =>
                 ref.read(localeProvider.notifier).set(Locale(v.first)),
           ),
+
+          sectionTitle(s.securityTitle),
+          const _SecurityCard(),
 
           const SizedBox(height: Space.s32),
           Row(
@@ -339,6 +344,110 @@ class _ProfileFormSheetState extends ConsumerState<ProfileFormSheet> {
           decoration: InputDecoration(labelText: s.faculty),
         ),
       ],
+    );
+  }
+}
+
+/// "Security & sign-in" (design SCR_06): PIN lock and fingerprint unlock.
+class _SecurityCard extends ConsumerWidget {
+  const _SecurityCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = S.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final lock = ref.watch(lockSettingsProvider);
+    final biometricAvailable =
+        ref.watch(biometricAvailableProvider).value ?? false;
+    final db = ref.read(databaseProvider);
+
+    void snack(String text) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+
+    Future<String?> choosePin() => Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const PinSetupScreen()));
+
+    Future<bool> confirmCurrentPin() async =>
+        await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const LockScreen(verifyOnly: true)),
+        ) ==
+        true;
+
+    Future<void> togglePin(bool on) async {
+      if (on) {
+        final pin = await choosePin();
+        if (pin == null) return;
+        await saveLockPin(db, pin);
+        if (context.mounted) snack(s.lockOn);
+      } else {
+        if (!await confirmCurrentPin()) return;
+        await clearLock(db);
+        if (context.mounted) snack(s.lockOff);
+      }
+    }
+
+    Future<void> changePin() async {
+      if (!await confirmCurrentPin()) return;
+      final pin = await choosePin();
+      if (pin == null) return;
+      await saveLockPin(db, pin);
+      if (context.mounted) snack(s.pinChanged);
+    }
+
+    Future<void> toggleBiometric(bool on) async {
+      // Check the fingerprint works before relying on it.
+      if (on &&
+          !await ref
+              .read(biometricGatewayProvider)
+              .authenticate(s.biometricReason)) {
+        return;
+      }
+      await setBiometricLock(db, on);
+    }
+
+    final String biometricSubtitle;
+    if (!lock.enabled) {
+      biometricSubtitle = s.biometricNeedsPin;
+    } else if (!biometricAvailable) {
+      biometricSubtitle = s.biometricUnavailable;
+    } else {
+      biometricSubtitle = s.biometricHint;
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          SwitchListTile(
+            secondary: Icon(Icons.pin_outlined, color: scheme.primary),
+            title: Text(s.pinLock),
+            subtitle: Text(s.pinLockHint),
+            value: lock.enabled,
+            onChanged: togglePin,
+          ),
+          if (lock.enabled)
+            ListTile(
+              leading: Icon(Icons.password_rounded, color: scheme.primary),
+              title: Text(s.changePin),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
+              onTap: changePin,
+            ),
+          SwitchListTile(
+            secondary: Icon(Icons.fingerprint, color: scheme.primary),
+            title: Text(s.biometricLock),
+            subtitle: Text(biometricSubtitle),
+            value: lock.biometricEnabled,
+            onChanged: lock.enabled && biometricAvailable
+                ? toggleBiometric
+                : null,
+          ),
+        ],
+      ),
     );
   }
 }

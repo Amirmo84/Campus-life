@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'data/database.dart';
 import 'providers.dart';
+import 'services/app_lock.dart';
 import 'services/notifications.dart';
 import 'ui/navigation.dart';
+import 'ui/screens/lock/lock_screen.dart';
 import 'ui/screens/onboarding/onboarding_screen.dart';
 import 'ui/screens/onboarding/splash_screen.dart';
 import 'ui/shell.dart';
@@ -112,6 +114,9 @@ class _BootstrapState extends State<_Bootstrap> {
                 notificationGatewayProvider.overrideWithValue(
                   ready.notifications,
                 ),
+                biometricGatewayProvider.overrideWithValue(
+                  LocalAuthBiometricGateway(),
+                ),
               ],
               child: const CampusLifeApp(),
             ),
@@ -162,9 +167,28 @@ class CampusLifeApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       supportedLocales: const [Locale('fa'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: ref.watch(onboardingDoneProvider)
-          ? const AppShell()
-          : const OnboardingScreen(),
+      // With a PIN set, the app opens on the lock screen, above the home
+      // route, so nothing shows before it's unlocked.
+      onGenerateRoute: (_) => _homeRoute(),
+      onGenerateInitialRoutes: (_) => [
+        _homeRoute(),
+        if (ref.read(appLockedProvider)) lockRoute(),
+      ],
+      builder: (context, child) => AppLockGate(child: child!),
     );
   }
+
+  static Route<void> _homeRoute() =>
+      MaterialPageRoute(builder: (_) => const _Home());
+}
+
+/// Onboarding on a fresh install, then the app.
+class _Home extends ConsumerWidget {
+  const _Home();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(onboardingDoneProvider)
+      ? const AppShell()
+      : const OnboardingScreen();
 }

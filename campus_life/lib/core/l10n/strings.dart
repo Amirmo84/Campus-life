@@ -342,6 +342,53 @@ class S {
   String get fileAccessFailed =>
       _t('دسترسی به فایل ممکن نشد.', "Couldn't access the file.");
 
+  // App lock (SCR_Sup_06)
+  String get lockTitle => _t('ورود به کمپس‌لایف', 'Unlock CampusLife');
+  String get enterPin =>
+      _t('پین ۴ رقمی را وارد کنید', 'Enter your 4-digit PIN');
+  String get wrongPin => _t('پین اشتباه است', 'Wrong PIN');
+  String tooManyAttempts(int seconds) => _t(
+    'تلاش‌های ناموفق زیاد؛ $seconds ثانیه صبر کنید',
+    'Too many attempts. Try again in $seconds s',
+  );
+  String get fingerprintUnlock =>
+      _t('ورود با اثر انگشت', 'Unlock with fingerprint');
+  String get biometricReason => _t(
+    'برای ورود به کمپس‌لایف، اثر انگشت خود را تأیید کنید',
+    'Confirm your fingerprint to open CampusLife',
+  );
+  String get setPinTitle => _t('تعیین پین', 'Set a PIN');
+  String get choosePin =>
+      _t('یک پین ۴ رقمی انتخاب کنید', 'Choose a 4-digit PIN');
+  String get confirmPin => _t('پین را دوباره وارد کنید', 'Enter the PIN again');
+  String get pinMismatch => _t(
+    'پین‌ها یکسان نبودند؛ دوباره انتخاب کنید',
+    "The PINs didn't match. Choose again",
+  );
+  String get currentPinTitle => _t('تأیید هویت', 'Confirm it\'s you');
+  String get enterCurrentPin =>
+      _t('پین فعلی را وارد کنید', 'Enter your current PIN');
+  String get securityTitle => _t('امنیت و ورود', 'Security & sign-in');
+  String get pinLock => _t('ورود با پین', 'PIN lock');
+  String get pinLockHint => _t(
+    'هنگام باز کردن برنامه پین خواسته می‌شود',
+    'Ask for a PIN when the app opens',
+  );
+  String get biometricLock => _t('ورود با اثر انگشت', 'Fingerprint unlock');
+  String get biometricNeedsPin =>
+      _t('ابتدا ورود با پین را فعال کنید', 'Turn on the PIN lock first');
+  String get biometricUnavailable => _t(
+    'اثر انگشتی روی این گوشی ثبت نشده است',
+    'No fingerprint is set up on this phone',
+  );
+  String get biometricHint =>
+      _t('پین همچنان به‌عنوان جایگزین کار می‌کند', 'Your PIN still works too');
+  String get changePin => _t('تغییر پین', 'Change PIN');
+  String get lockOn => _t('قفل برنامه فعال شد', 'App lock is on');
+  String get lockOff => _t('قفل برنامه غیرفعال شد', 'App lock is off');
+  String get pinChanged => _t('پین تغییر کرد', 'PIN changed');
+  String get deleteDigit => _t('پاک کردن', 'Delete');
+
   // Semester management
   String get semesters => _t('مدیریت نیم‌سال‌ها', 'Semesters');
   String get semestersSubtitle => _t('آرشیو و ترم جدید', 'Archive & new term');
