@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/month_grid.dart';
+import '../../providers.dart';
 
 /// The app's date picker: a Jalali month for Persian, Gregorian for English
-/// (Saturday-first in both), built on the same [MonthGrid] as the Calendar
+/// (weeks start on the user's chosen day), built on the same [MonthGrid] as the Calendar
 /// tab. Replaces Material's Gregorian-only `showDatePicker`.
 ///
 /// Returns the chosen day (time part zeroed), or null if cancelled.
@@ -15,14 +17,27 @@ Future<DateTime?> showAppDatePicker({
   required DateTime initial,
   DateTime? first,
   DateTime? last,
-}) => showDialog<DateTime>(
-  context: context,
-  builder: (_) => AppDatePickerDialog(
-    initial: initial,
-    first: first ?? DateTime(2015),
-    last: last ?? DateTime(2040, 12, 31),
-  ),
-);
+}) {
+  // The app's week-start setting (Saturday outside the app, e.g. in tests).
+  final inApp =
+      context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+      null;
+  final firstDay = inApp
+      ? ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(weekStartProvider).firstDay
+      : 1;
+  return showDialog<DateTime>(
+    context: context,
+    builder: (_) => AppDatePickerDialog(
+      initial: initial,
+      first: first ?? DateTime(2015),
+      last: last ?? DateTime(2040, 12, 31),
+      firstDay: firstDay,
+    ),
+  );
+}
 
 class AppDatePickerDialog extends StatefulWidget {
   const AppDatePickerDialog({
@@ -30,11 +45,15 @@ class AppDatePickerDialog extends StatefulWidget {
     required this.initial,
     required this.first,
     required this.last,
+    this.firstDay = 1,
   });
 
   final DateTime initial;
   final DateTime first;
   final DateTime last;
+
+  /// First day of the week (Persian day number: 1 = Saturday).
+  final int firstDay;
 
   @override
   State<AppDatePickerDialog> createState() => _AppDatePickerDialogState();
@@ -70,7 +89,7 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
     final today = _day(DateTime.now());
 
     final cells = <DateTime?>[
-      for (var i = 0; i < grid.leadingBlanks; i++) null,
+      for (var i = 0; i < grid.leadingBlanks(widget.firstDay); i++) null,
       ...grid.days,
     ];
     while (cells.length % 7 != 0) {
@@ -202,7 +221,10 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
                   ),
                   Row(
                     children: [
-                      for (final h in MonthGrid.weekdayHeaders(fa))
+                      for (final h in MonthGrid.weekdayHeaders(
+                        fa,
+                        widget.firstDay,
+                      ))
                         Expanded(
                           child: Center(
                             child: Text(

@@ -11,6 +11,7 @@ import '../shell.dart';
 import '../widgets/common.dart';
 import 'course_details/course_details_screen.dart';
 import 'notifications/notifications_screen.dart';
+import 'quick_add.dart';
 import 'search/search_screen.dart';
 import 'semesters/semester_form_sheet.dart';
 
@@ -21,7 +22,19 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final semesterAsync = ref.watch(activeSemesterProvider);
+    final semester = semesterAsync.value;
+    // For quick add's course step (watched so it's loaded when tapped).
+    final courses = ref.watch(coursesProvider).value ?? const <Course>[];
     return Scaffold(
+      floatingActionButton: semester == null
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'quick-add',
+              onPressed: () =>
+                  showQuickAdd(context, semester: semester, courses: courses),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(S.of(context).quickAdd),
+            ),
       body: SafeArea(
         child: semesterAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -104,12 +117,8 @@ class _DashboardBody extends ConsumerWidget {
         .toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        Space.s16,
-        Space.s16,
-        Space.s16,
-        Space.s32,
-      ),
+      // Bottom room so the quick-add button never covers the last card.
+      padding: const EdgeInsets.fromLTRB(Space.s16, Space.s16, Space.s16, 96),
       children: [
         Row(
           children: [

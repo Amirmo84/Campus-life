@@ -68,8 +68,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final courses = ref.watch(coursesProvider).value ?? const [];
     final events = src.events;
 
+    final firstDay = ref.watch(weekStartProvider).firstDay;
     final grid = MonthGrid.of(_focused, jalali: fa);
-    final visibleDays = _weekMode ? MonthGrid.weekOf(_selected) : grid.days;
+    final visibleDays = _weekMode
+        ? MonthGrid.weekOf(_selected, firstDay)
+        : grid.days;
     final markers = markersFor(visibleDays, src, filter: _filter);
     final agenda = agendaForDay(_selected, src, filter: _filter);
 
@@ -131,7 +134,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   const SizedBox(height: Space.s4),
                   _DayGrid(
                     days: visibleDays,
-                    leadingBlanks: _weekMode ? 0 : grid.leadingBlanks,
+                    leadingBlanks: _weekMode ? 0 : grid.leadingBlanks(firstDay),
+                    firstDay: firstDay,
                     labelOf: grid.dayLabel,
                     selected: _selected,
                     markers: markers,
@@ -277,6 +281,7 @@ class _DayGrid extends StatelessWidget {
   const _DayGrid({
     required this.days,
     required this.leadingBlanks,
+    required this.firstDay,
     required this.labelOf,
     required this.selected,
     required this.markers,
@@ -284,6 +289,7 @@ class _DayGrid extends StatelessWidget {
   });
   final List<DateTime> days;
   final int leadingBlanks;
+  final int firstDay;
   final String Function(DateTime) labelOf;
   final DateTime selected;
   final Map<DateTime, Set<AgendaKind>> markers;
@@ -369,7 +375,7 @@ class _DayGrid extends StatelessWidget {
       children: [
         Row(
           children: [
-            for (final h in MonthGrid.weekdayHeaders(fa))
+            for (final h in MonthGrid.weekdayHeaders(fa, firstDay))
               Expanded(
                 child: Center(
                   child: Text(

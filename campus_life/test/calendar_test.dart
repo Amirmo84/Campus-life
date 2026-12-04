@@ -18,7 +18,7 @@ void main() {
       expect(g.title, 'آبان ۱۴۰۵');
       expect(g.days, hasLength(30));
       expect(g.days.first, DateTime(2026, 10, 23));
-      expect(g.leadingBlanks, 6); // Sat-first grid; Friday is the 7th column
+      expect(g.leadingBlanks(), 6); // Sat-first grid; Friday is the 7th column
       expect(g.dayLabel(DateTime(2026, 11, 10)), '۱۹');
     });
 
@@ -34,7 +34,7 @@ void main() {
       final nov = MonthGrid.of(DateTime(2026, 11, 16), jalali: false);
       expect(nov.title, 'November 2026');
       expect(nov.days, hasLength(30));
-      expect(nov.leadingBlanks, 1); // 1 Nov 2026 is a Sunday
+      expect(nov.leadingBlanks(), 1); // 1 Nov 2026 is a Sunday
       expect(nov.shift(2).title, 'January 2027');
       expect(nov.shift(-11).title, 'December 2025');
     });

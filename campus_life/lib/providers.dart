@@ -114,6 +114,34 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 
+/// First day of the week in calendars and the timetable, as a Persian day
+/// number (1 = Saturday, 2 = Sunday, 3 = Monday). Display only: stored
+/// sessions keep 1 = Saturday … 7 = Friday.
+enum WeekStart {
+  saturday(1, 'sat'),
+  sunday(2, 'sun'),
+  monday(3, 'mon');
+
+  const WeekStart(this.firstDay, this.key);
+  final int firstDay;
+  final String key;
+
+  static WeekStart parse(String? key) => WeekStart.values.firstWhere(
+    (w) => w.key == key,
+    orElse: () => WeekStart.saturday,
+  );
+}
+
+final weekStartProvider = Provider<WeekStart>((ref) {
+  final Map<String, String> settings =
+      ref.watch(settingsProvider).value ?? ref.read(initialSettingsProvider);
+  return WeekStart.parse(settings[SettingKeys.weekStart]);
+});
+
+Future<void> saveWeekStart(WidgetRef ref, WeekStart w) => ref
+    .read(databaseProvider)
+    .setSetting(SettingKeys.weekStart, w == WeekStart.saturday ? null : w.key);
+
 /// Whether the first-launch onboarding has been completed or skipped.
 class OnboardingNotifier extends Notifier<bool> {
   static const key = 'onboarding.done';

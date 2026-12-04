@@ -10,7 +10,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
-![Tests](https://img.shields.io/badge/tests-173%20passing-16A34A)
+![Tests](https://img.shields.io/badge/tests-182%20passing-16A34A)
 ![Offline](https://img.shields.io/badge/data-100%25%20on--device-7C3AED)
 
 </div>
@@ -128,7 +128,7 @@ applied before the first frame.
 │   │   ├── domain/                    #   pure rules: status, clashes, agenda
 │   │   ├── data/                      #   Drift tables + all queries
 │   │   └── ui/                        #   screens and widgets
-│   ├── test/                          #   173 unit, database and widget tests
+│   ├── test/                          #   182 unit, database and widget tests
 │   ├── tool/screenshots_test.dart     #   regenerates docs/screenshots
 │   └── README.md                      #   ← detailed code walkthrough
 ├── docs/screenshots/                  # Images used above
@@ -226,6 +226,8 @@ On an unrestricted network none of this is needed.
 - [x] Jalali date picker (Gregorian in English), shared by every form
 - [x] Global search
 - [x] Lock screen (PIN / fingerprint)
+- [x] Quick add from the dashboard (assignment, exam, project, class, event, course)
+- [x] First day of the week setting (Saturday / Sunday / Monday)
 
 ---
 

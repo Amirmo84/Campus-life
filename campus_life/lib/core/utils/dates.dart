@@ -47,6 +47,16 @@ abstract final class Dates {
   /// 1 = Saturday … 7 = Friday.
   static int persianWeekday(DateTime d) => ((d.weekday + 1) % 7) + 1;
 
+  /// The seven Persian day numbers in display order, starting from
+  /// [firstDay] (1 = Saturday, 2 = Sunday, 3 = Monday…).
+  static List<int> weekOrder(int firstDay) => [
+    for (var i = 0; i < 7; i++) (firstDay - 1 + i) % 7 + 1,
+  ];
+
+  /// Position of [d] in a week that starts on [firstDay] (0..6).
+  static int weekPosition(DateTime d, int firstDay) =>
+      (persianWeekday(d) - firstDay + 7) % 7;
+
   static const _faWeekdays = [
     'شنبه',
     'یکشنبه',

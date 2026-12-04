@@ -119,6 +119,7 @@ lib/
         ├── courses_screen.dart   Course list (tap → details)
         ├── course_form_sheet.dart  Add / edit course form
         ├── data_management_screen.dart  Storage stats, JSON backup and restore
+        ├── quick_add.dart        Dashboard quick add: type → course → form
         ├── calendar/
         │   └── calendar_screen.dart    Month/week grid, filters, day agenda
         ├── events/

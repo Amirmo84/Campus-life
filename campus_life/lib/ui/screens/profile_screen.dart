@@ -151,6 +151,20 @@ class ProfileScreen extends ConsumerWidget {
                 ref.read(localeProvider.notifier).set(Locale(v.first)),
           ),
 
+          sectionTitle(s.weekStartTitle),
+          SegmentedButton<WeekStart>(
+            segments: [
+              for (final w in WeekStart.values)
+                ButtonSegment(
+                  value: w,
+                  label: Text(Dates.weekdayName(w.firstDay, s.isFa)),
+                ),
+            ],
+            selected: {ref.watch(weekStartProvider)},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => saveWeekStart(ref, v.first),
+          ),
+
           sectionTitle(s.securityTitle),
           const _SecurityCard(),
 

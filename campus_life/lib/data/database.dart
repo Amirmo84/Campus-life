@@ -13,6 +13,7 @@ part 'database.g.dart';
 abstract final class SettingKeys {
   static const themeMode = 'theme_mode'; // light | dark | system
   static const locale = 'locale'; // fa | en
+  static const weekStart = 'week_start'; // sat | sun | mon
   static const name = 'profile.name';
   static const studentNumber = 'profile.student_number';
   static const major = 'profile.major';

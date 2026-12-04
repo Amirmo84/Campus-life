@@ -25,7 +25,11 @@ class TimetableScreen extends ConsumerStatefulWidget {
 
 class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   late int _day = Dates.persianWeekday(DateTime.now()); // 1..7
-  late final _pages = PageController(initialPage: _day - 1);
+
+  /// Days in display order (the week-start setting); page i shows
+  /// `_order[i]`.
+  late List<int> _order = Dates.weekOrder(ref.read(weekStartProvider).firstDay);
+  late final _pages = PageController(initialPage: _order.indexOf(_day));
   DateTime _now = DateTime.now();
   Timer? _clock;
 
@@ -60,13 +64,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   /// built, and the direction stays correct.
   Future<void> _selectDay(int day) async {
     if (day == _day) return;
-    final from = _day;
-    final target = day - 1; // page index
+    final from = _order.indexOf(_day);
+    final target = _order.indexOf(day); // page index
     final token = ++_navToken;
     setState(() => _day = day);
     _animating = true;
-    if ((day - from).abs() > 1) {
-      _pages.jumpToPage(day > from ? target - 1 : target + 1);
+    if ((target - from).abs() > 1) {
+      _pages.jumpToPage(target > from ? target - 1 : target + 1);
     }
     await _pages.animateToPage(
       target,
@@ -84,6 +88,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final sessions = ref.watch(sessionsProvider).value ?? const [];
     final clashes = clashingIds([for (final x in sessions) x.session.slot]);
     final today = Dates.persianWeekday(_now);
+    final firstDay = ref.watch(weekStartProvider).firstDay;
+    final order = Dates.weekOrder(firstDay);
+    if (order.first != _order.first) {
+      // The week start changed: keep the same day selected.
+      _order = order;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_pages.hasClients) _pages.jumpToPage(_order.indexOf(_day));
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -124,7 +137,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                 _DayChips(
                   selected: _day,
                   today: today,
-                  week: MonthGrid.weekOf(_now),
+                  order: order,
+                  week: MonthGrid.weekOf(_now, firstDay),
                   busyDays: {for (final x in sessions) x.session.dayOfWeek},
                   onSelect: _selectDay,
                 ),
@@ -132,10 +146,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   child: PageView(
                     controller: _pages,
                     onPageChanged: (i) {
-                      if (!_animating) setState(() => _day = i + 1);
+                      if (!_animating) setState(() => _day = _order[i]);
                     },
                     children: [
-                      for (var day = 1; day <= 7; day++)
+                      for (final day in order)
                         _DayView(
                           sessions: [
                             for (final x in sessions)
@@ -157,6 +171,7 @@ class _DayChips extends StatelessWidget {
   const _DayChips({
     required this.selected,
     required this.today,
+    required this.order,
     required this.week,
     required this.busyDays,
     required this.onSelect,
@@ -164,7 +179,8 @@ class _DayChips extends StatelessWidget {
   final int selected;
   final int today;
 
-  /// This week's dates, Saturday → Friday, shown under the day names.
+  /// Day numbers in display order, and this week's dates in the same order.
+  final List<int> order;
   final List<DateTime> week;
   final Set<int> busyDays;
   final ValueChanged<int> onSelect;
@@ -178,13 +194,13 @@ class _DayChips extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, Space.s8, 12, Space.s4),
       child: Row(
         children: [
-          for (var day = 1; day <= 7; day++)
+          for (final (i, day) in order.indexed)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: _DayChip(
                   name: Dates.weekdayShort(day, fa),
-                  date: dateLabel(week[day - 1]),
+                  date: dateLabel(week[i]),
                   selected: day == selected,
                   isToday: day == today,
                   hasClasses: busyDays.contains(day),

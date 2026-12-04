@@ -172,7 +172,9 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
           spacing: Space.s4,
           runSpacing: Space.s4,
           children: [
-            for (var d = 1; d <= 7; d++)
+            for (final d in Dates.weekOrder(
+              ref.watch(weekStartProvider).firstDay,
+            ))
               ChoiceChip(
                 label: Text(Dates.weekdayShort(d, fa)),
                 selected: _day == d,

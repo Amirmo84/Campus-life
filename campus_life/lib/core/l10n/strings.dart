@@ -342,6 +342,11 @@ class S {
   String get fileAccessFailed =>
       _t('دسترسی به فایل ممکن نشد.', "Couldn't access the file.");
 
+  // Quick add (Product Overview §3.1) and week start (§7)
+  String get quickAdd => _t('ثبت سریع', 'Quick add');
+  String get whichCourse => _t('برای کدام درس؟', 'Which course?');
+  String get weekStartTitle => _t('روز آغاز هفته', 'First day of the week');
+
   // App lock (SCR_Sup_06)
   String get lockTitle => _t('ورود به کمپس‌لایف', 'Unlock CampusLife');
   String get enterPin =>
