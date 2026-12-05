@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/strings.dart';
@@ -36,6 +38,13 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   late final _organizer = TextEditingController(
     text: widget.initial?.organizer,
   );
+  late final _description = TextEditingController(
+    text: widget.initial?.description,
+  );
+
+  /// The poster as edited in this form; until then the saved one is shown.
+  bool _posterEdited = false;
+  Uint8List? _poster;
   late String _category = widget.initial?.category ?? 'academic';
   late bool _reminder = widget.initial?.hasReminder ?? true;
   late DateTime _date = widget.initial?.eventDate ?? _defaultDate();
@@ -51,6 +60,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     _title.dispose();
     _location.dispose();
     _organizer.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -58,8 +68,9 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     if (!_form.currentState!.validate()) return;
     final db = ref.read(databaseProvider);
     final initial = widget.initial;
+    final int id;
     if (initial == null) {
-      await db.addEvent(
+      id = await db.addEvent(
         EventsCompanion.insert(
           title: _title.text.trim(),
           category: _category,
@@ -67,9 +78,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           location: _location.text.trim(),
           hasReminder: Value(_reminder),
           organizer: Value(nullIfBlank(_organizer.text)),
+          description: Value(nullIfBlank(_description.text)),
         ),
       );
     } else {
+      id = initial.id;
       await db.updateEvent(
         initial.copyWith(
           title: _title.text.trim(),
@@ -78,9 +91,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           location: _location.text.trim(),
           hasReminder: _reminder,
           organizer: Value(nullIfBlank(_organizer.text)),
+          description: Value(nullIfBlank(_description.text)),
         ),
       );
     }
+    if (_posterEdited) await db.setPoster(id, _poster);
     if (mounted) Navigator.pop(context);
   }
 
@@ -91,10 +106,30 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _pickPoster() async {
+    final s = S.of(context);
+    try {
+      final image = await ref.read(posterPickerProvider).pick();
+      if (image == null || !mounted) return;
+      setState(() {
+        _posterEdited = true;
+        _poster = image;
+      });
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.posterError)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final initial = widget.initial;
+    final poster = _posterEdited || initial == null
+        ? _poster
+        : ref.watch(eventPosterProvider(initial.id)).value;
     return FormSheet(
       formKey: _form,
       title: widget.initial == null ? s.addEvent : s.editEvent,
@@ -145,6 +180,49 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             labelText: '${s.organizer} (${s.optional})',
           ),
         ),
+        TextFormField(
+          controller: _description,
+          minLines: 2,
+          maxLines: 5,
+          textInputAction: TextInputAction.newline,
+          decoration: InputDecoration(
+            labelText: '${s.description} (${s.optional})',
+            hintText: s.eventDescriptionHint,
+            alignLabelWithHint: true,
+          ),
+        ),
+        if (poster == null)
+          OutlinedButton.icon(
+            onPressed: _pickPoster,
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: Text(s.addPoster),
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PosterImage(poster, height: 180),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: _pickPoster,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(s.changePoster),
+                  ),
+                  const Spacer(),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: scheme.error),
+                    onPressed: () => setState(() {
+                      _posterEdited = true;
+                      _poster = null;
+                    }),
+                    icon: const Icon(Icons.hide_image_outlined),
+                    label: Text(s.removePoster),
+                  ),
+                ],
+              ),
+            ],
+          ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(s.reminder),
@@ -160,6 +238,56 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             label: Text(s.delete),
           ),
       ],
+    );
+  }
+}
+
+/// A poster thumbnail; tapping it opens the full image (zoomable).
+class PosterImage extends StatelessWidget {
+  const PosterImage(this.bytes, {super.key, this.height, this.width});
+  final Uint8List bytes;
+  final double? height;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final side = width ?? height;
+    return Semantics(
+      image: true,
+      label: S.of(context).poster,
+      child: GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          barrierColor: Colors.black87,
+          builder: (context) => GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: InteractiveViewer(
+              maxScale: 4,
+              child: Center(child: Image.memory(bytes, gaplessPlayback: true)),
+            ),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.memory(
+            bytes,
+            height: height,
+            width: width,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            // Small thumbnails don't need the full image in memory.
+            cacheWidth: side != null && side < 100
+                ? (side * dpr).round()
+                : null,
+            errorBuilder: (_, _, _) => SizedBox(
+              height: height,
+              width: width,
+              child: const Icon(Icons.broken_image_outlined),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

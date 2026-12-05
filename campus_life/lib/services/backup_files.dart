@@ -29,3 +29,17 @@ class PlatformBackupFiles implements BackupFiles {
   @override
   Future<String?> open() => _channel.invokeMethod<String>('open');
 }
+
+/// Picking an event poster from the phone's images (the same system picker;
+/// see MainActivity.kt). Returns a scaled-down JPEG, or null on cancel.
+abstract class PosterPicker {
+  Future<Uint8List?> pick();
+}
+
+class PlatformPosterPicker implements PosterPicker {
+  const PlatformPosterPicker();
+
+  @override
+  Future<Uint8List?> pick() =>
+      PlatformBackupFiles._channel.invokeMethod<Uint8List>('pickImage');
+}

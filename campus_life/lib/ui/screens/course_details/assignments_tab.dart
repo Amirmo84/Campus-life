@@ -408,8 +408,7 @@ class _ExtendDeadlineSheetState extends ConsumerState<ExtendDeadlineSheet> {
   // deadline in force now, with an empty reason.
   final _reason = TextEditingController();
   late DateTime _newDeadline =
-      (widget.assignment.extendedDeadline ??
-              widget.assignment.originalDeadline)
+      (widget.assignment.extendedDeadline ?? widget.assignment.originalDeadline)
           .add(const Duration(days: 3));
   String? _error;
 

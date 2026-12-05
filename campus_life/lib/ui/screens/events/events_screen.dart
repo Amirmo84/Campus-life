@@ -56,15 +56,16 @@ class EventsScreen extends ConsumerWidget {
   }
 }
 
-class EventTile extends StatelessWidget {
+class EventTile extends ConsumerWidget {
   const EventTile({super.key, required this.event});
   final Event event;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
     final fa = s.isFa;
     final scheme = Theme.of(context).colorScheme;
+    final poster = ref.watch(eventPosterProvider(event.id)).value;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s8),
       child: AccentCard(
@@ -72,11 +73,14 @@ class EventTile extends StatelessWidget {
         onTap: () => showFormSheet(context, EventFormSheet(initial: event)),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              child: Icon(eventCategories[event.category] ?? Icons.event),
-            ),
+            if (poster != null)
+              PosterImage(poster, width: 56, height: 56)
+            else
+              CircleAvatar(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+                child: Icon(eventCategories[event.category] ?? Icons.event),
+              ),
             const SizedBox(width: Space.s12),
             Expanded(
               child: Column(
@@ -102,6 +106,15 @@ class EventTile extends StatelessWidget {
                       fontSize: 12,
                     ),
                   ),
+                  if (event.description != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.s4),
+                      child: Text(
+                        event.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                 ],
               ),
             ),

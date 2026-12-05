@@ -164,6 +164,21 @@ class Events extends Table {
   TextColumn get location => text()();
   BoolColumn get hasReminder => boolean().withDefault(const Constant(false))();
   TextColumn get organizer => text().nullable()();
+
+  /// Added in schema v5 (Product Overview §3.6).
+  TextColumn get description => text().nullable()();
+}
+
+/// An event's poster image (JPEG, scaled down when picked). Its own table so
+/// the event list doesn't load images. Schema v5.
+@DataClassName('EventPoster')
+class EventPosters extends Table {
+  IntColumn get eventId =>
+      integer().references(Events, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get image => blob()();
+
+  @override
+  Set<Column> get primaryKey => {eventId};
 }
 
 /// App settings and the student profile as key/value pairs (schema v2).

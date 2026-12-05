@@ -100,7 +100,7 @@ lib/
 ├── services/
 │   ├── notifications.dart        NotificationGateway: plugin wrapper (and a no-op for tests)
 │   ├── reminder_sync.dart        Plan → schedule → notification log
-│   ├── backup_files.dart         Save / open backup files (system file dialogs)
+│   ├── backup_files.dart         Backup files and event posters (system file / image pickers)
 │   └── app_lock.dart             PIN hash, lock state, fingerprint gateway
 │
 ├── data/

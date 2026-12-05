@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -319,6 +320,16 @@ final dataStatsProvider = StreamProvider<DataStats>(
 /// Saving/opening backup files; tests replace it with a fake.
 final backupFilesProvider = Provider<BackupFiles>(
   (_) => const PlatformBackupFiles(),
+);
+
+/// Picking event posters; tests replace it with a fake.
+final posterPickerProvider = Provider<PosterPicker>(
+  (_) => const PlatformPosterPicker(),
+);
+
+/// An event's poster image, or null.
+final eventPosterProvider = StreamProvider.family<Uint8List?, int>(
+  (ref, eventId) => ref.watch(databaseProvider).watchPoster(eventId),
 );
 
 // ───────────────────────── Per-course (Course Details) ─────────────────────────

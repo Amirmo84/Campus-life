@@ -116,6 +116,7 @@ class ProjectView {
     AppSettings,
     NotificationLog,
     DeadlineExtensions,
+    EventPosters,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -128,7 +129,8 @@ class AppDatabase extends _$AppDatabase {
   /// v3: + notification_log (scheduled and recent notifications).
   /// v4: + deadline_extensions (extension history); exams.title and
   ///     exams.description; project_phases.description.
-  int get schemaVersion => 4;
+  /// v5: + event_posters; events.description.
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -149,6 +151,10 @@ class AppDatabase extends _$AppDatabase {
           'SELECT id, original_deadline, extended_deadline, extension_reason, '
           'created_at FROM assignments WHERE extended_deadline IS NOT NULL',
         );
+      }
+      if (from < 5) {
+        await m.addColumn(events, events.description);
+        await m.createTable(eventPosters);
       }
     },
     beforeOpen: (details) async {
@@ -748,4 +754,17 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteEvent(int id) =>
       (delete(events)..where((e) => e.id.equals(id))).go();
+
+  /// The event's poster, or null.
+  Stream<Uint8List?> watchPoster(int eventId) =>
+      (select(eventPosters)..where((p) => p.eventId.equals(eventId)))
+          .watchSingleOrNull()
+          .map((p) => p?.image);
+
+  /// Sets ([image]) or removes (null) the event's poster.
+  Future<void> setPoster(int eventId, Uint8List? image) => image == null
+      ? (delete(eventPosters)..where((p) => p.eventId.equals(eventId))).go()
+      : into(eventPosters).insertOnConflictUpdate(
+          EventPostersCompanion.insert(eventId: Value(eventId), image: image),
+        );
 }

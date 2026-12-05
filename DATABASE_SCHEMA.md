@@ -166,7 +166,7 @@ University and personal events.
 
 ---
 
-### 2.11 Additions made by the app (schema versions 2–4)
+### 2.11 Additions made by the app (schema versions 2–5)
 The tables above are schema version 1. Later versions add the following, with migrations that keep existing data.
 
 | Version | Change | Why |
@@ -176,6 +176,8 @@ The tables above are schema version 1. Later versions add the following, with mi
 | 4 | `exams.title` TEXT NULL, `exams.description` TEXT NULL | Product Overview §3.4.3: exams have a title and notes |
 | 4 | `project_phases.description` TEXT NULL | Product Overview §3.4.2: each phase has a description |
 | 4 | `deadline_extensions` table (below) | Product Overview §9.2: the history of extensions must be kept |
+| 5 | `events.description` TEXT NULL | Product Overview §3.6: events have a description |
+| 5 | `event_posters` table (below) | Product Overview §3.6: an optional event poster |
 
 **`deadline_extensions`**, one row per extension of an assignment, oldest first. `assignments.extended_deadline` and `extension_reason` still hold the latest one.
 
@@ -190,7 +192,14 @@ The tables above are schema version 1. Later versions add the following, with mi
 
 Upgrading to version 4 copies each assignment's existing extension into this table as its first entry.
 
-In the JSON backup (§3), each assignment also carries an `"extensions"` list, exams carry `"title"` and `"description"`, and phases carry `"description"`. Older backups without these still restore.
+**`event_posters`**, at most one image per event. A separate table, so listing events never loads images.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `event_id` | INTEGER | PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE | The event |
+| `image` | BLOB | NOT NULL | JPEG, scaled to at most 1600 px on its longer side when picked |
+
+In the JSON backup (§3), each assignment also carries an `"extensions"` list, exams carry `"title"` and `"description"`, phases carry `"description"`, and events carry `"description"` and `"poster"` (the JPEG in base64). Older backups without these still restore.
 
 ## 3. Data Export & Backup Format (JSON)
 

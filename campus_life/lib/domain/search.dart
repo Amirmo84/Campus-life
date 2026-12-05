@@ -170,7 +170,12 @@ List<SearchResult> search(String query, SearchSource src, S s) {
     consider(
       kind: SearchKind.event,
       title: e.title,
-      otherFields: [e.location, e.organizer, s.eventCategory(e.category)],
+      otherFields: [
+        e.location,
+        e.organizer,
+        e.description,
+        s.eventCategory(e.category),
+      ],
       subtitle: '${Dates.dayMonthTime(e.eventDate, fa)} • ${e.location}',
       target: ReminderTarget.event(e.id),
     );

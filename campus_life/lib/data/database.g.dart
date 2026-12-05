@@ -4306,6 +4306,17 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4315,6 +4326,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     location,
     hasReminder,
     organizer,
+    description,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4370,6 +4382,15 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         organizer.isAcceptableOrUnknown(data['organizer']!, _organizerMeta),
       );
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4409,6 +4430,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         DriftSqlType.string,
         data['${effectivePrefix}organizer'],
       ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
     );
   }
 
@@ -4430,6 +4455,9 @@ class Event extends DataClass implements Insertable<Event> {
   final String location;
   final bool hasReminder;
   final String? organizer;
+
+  /// Added in schema v5 (Product Overview §3.6).
+  final String? description;
   const Event({
     required this.id,
     required this.title,
@@ -4438,6 +4466,7 @@ class Event extends DataClass implements Insertable<Event> {
     required this.location,
     required this.hasReminder,
     this.organizer,
+    this.description,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4455,6 +4484,9 @@ class Event extends DataClass implements Insertable<Event> {
     if (!nullToAbsent || organizer != null) {
       map['organizer'] = Variable<String>(organizer);
     }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
     return map;
   }
 
@@ -4469,6 +4501,9 @@ class Event extends DataClass implements Insertable<Event> {
       organizer: organizer == null && nullToAbsent
           ? const Value.absent()
           : Value(organizer),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
     );
   }
 
@@ -4485,6 +4520,7 @@ class Event extends DataClass implements Insertable<Event> {
       location: serializer.fromJson<String>(json['location']),
       hasReminder: serializer.fromJson<bool>(json['hasReminder']),
       organizer: serializer.fromJson<String?>(json['organizer']),
+      description: serializer.fromJson<String?>(json['description']),
     );
   }
   @override
@@ -4498,6 +4534,7 @@ class Event extends DataClass implements Insertable<Event> {
       'location': serializer.toJson<String>(location),
       'hasReminder': serializer.toJson<bool>(hasReminder),
       'organizer': serializer.toJson<String?>(organizer),
+      'description': serializer.toJson<String?>(description),
     };
   }
 
@@ -4509,6 +4546,7 @@ class Event extends DataClass implements Insertable<Event> {
     String? location,
     bool? hasReminder,
     Value<String?> organizer = const Value.absent(),
+    Value<String?> description = const Value.absent(),
   }) => Event(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -4517,6 +4555,7 @@ class Event extends DataClass implements Insertable<Event> {
     location: location ?? this.location,
     hasReminder: hasReminder ?? this.hasReminder,
     organizer: organizer.present ? organizer.value : this.organizer,
+    description: description.present ? description.value : this.description,
   );
   Event copyWithCompanion(EventsCompanion data) {
     return Event(
@@ -4529,6 +4568,9 @@ class Event extends DataClass implements Insertable<Event> {
           ? data.hasReminder.value
           : this.hasReminder,
       organizer: data.organizer.present ? data.organizer.value : this.organizer,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -4541,7 +4583,8 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('eventDate: $eventDate, ')
           ..write('location: $location, ')
           ..write('hasReminder: $hasReminder, ')
-          ..write('organizer: $organizer')
+          ..write('organizer: $organizer, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
@@ -4555,6 +4598,7 @@ class Event extends DataClass implements Insertable<Event> {
     location,
     hasReminder,
     organizer,
+    description,
   );
   @override
   bool operator ==(Object other) =>
@@ -4566,7 +4610,8 @@ class Event extends DataClass implements Insertable<Event> {
           other.eventDate == this.eventDate &&
           other.location == this.location &&
           other.hasReminder == this.hasReminder &&
-          other.organizer == this.organizer);
+          other.organizer == this.organizer &&
+          other.description == this.description);
 }
 
 class EventsCompanion extends UpdateCompanion<Event> {
@@ -4577,6 +4622,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<String> location;
   final Value<bool> hasReminder;
   final Value<String?> organizer;
+  final Value<String?> description;
   const EventsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -4585,6 +4631,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.location = const Value.absent(),
     this.hasReminder = const Value.absent(),
     this.organizer = const Value.absent(),
+    this.description = const Value.absent(),
   });
   EventsCompanion.insert({
     this.id = const Value.absent(),
@@ -4594,6 +4641,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     required String location,
     this.hasReminder = const Value.absent(),
     this.organizer = const Value.absent(),
+    this.description = const Value.absent(),
   }) : title = Value(title),
        category = Value(category),
        eventDate = Value(eventDate),
@@ -4606,6 +4654,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<String>? location,
     Expression<bool>? hasReminder,
     Expression<String>? organizer,
+    Expression<String>? description,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4615,6 +4664,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (location != null) 'location': location,
       if (hasReminder != null) 'has_reminder': hasReminder,
       if (organizer != null) 'organizer': organizer,
+      if (description != null) 'description': description,
     });
   }
 
@@ -4626,6 +4676,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Value<String>? location,
     Value<bool>? hasReminder,
     Value<String?>? organizer,
+    Value<String?>? description,
   }) {
     return EventsCompanion(
       id: id ?? this.id,
@@ -4635,6 +4686,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       location: location ?? this.location,
       hasReminder: hasReminder ?? this.hasReminder,
       organizer: organizer ?? this.organizer,
+      description: description ?? this.description,
     );
   }
 
@@ -4664,6 +4716,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (organizer.present) {
       map['organizer'] = Variable<String>(organizer.value);
     }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     return map;
   }
 
@@ -4676,7 +4731,8 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('eventDate: $eventDate, ')
           ..write('location: $location, ')
           ..write('hasReminder: $hasReminder, ')
-          ..write('organizer: $organizer')
+          ..write('organizer: $organizer, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
@@ -5828,6 +5884,205 @@ class DeadlineExtensionsCompanion extends UpdateCompanion<DeadlineExtension> {
   }
 }
 
+class $EventPostersTable extends EventPosters
+    with TableInfo<$EventPostersTable, EventPoster> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventPostersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  @override
+  late final GeneratedColumn<Uint8List> image = GeneratedColumn<Uint8List>(
+    'image',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [eventId, image];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_posters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EventPoster> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imageMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {eventId};
+  @override
+  EventPoster map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EventPoster(
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}image'],
+      )!,
+    );
+  }
+
+  @override
+  $EventPostersTable createAlias(String alias) {
+    return $EventPostersTable(attachedDatabase, alias);
+  }
+}
+
+class EventPoster extends DataClass implements Insertable<EventPoster> {
+  final int eventId;
+  final Uint8List image;
+  const EventPoster({required this.eventId, required this.image});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['event_id'] = Variable<int>(eventId);
+    map['image'] = Variable<Uint8List>(image);
+    return map;
+  }
+
+  EventPostersCompanion toCompanion(bool nullToAbsent) {
+    return EventPostersCompanion(eventId: Value(eventId), image: Value(image));
+  }
+
+  factory EventPoster.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EventPoster(
+      eventId: serializer.fromJson<int>(json['eventId']),
+      image: serializer.fromJson<Uint8List>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'eventId': serializer.toJson<int>(eventId),
+      'image': serializer.toJson<Uint8List>(image),
+    };
+  }
+
+  EventPoster copyWith({int? eventId, Uint8List? image}) =>
+      EventPoster(eventId: eventId ?? this.eventId, image: image ?? this.image);
+  EventPoster copyWithCompanion(EventPostersCompanion data) {
+    return EventPoster(
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventPoster(')
+          ..write('eventId: $eventId, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(eventId, $driftBlobEquality.hash(image));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EventPoster &&
+          other.eventId == this.eventId &&
+          $driftBlobEquality.equals(other.image, this.image));
+}
+
+class EventPostersCompanion extends UpdateCompanion<EventPoster> {
+  final Value<int> eventId;
+  final Value<Uint8List> image;
+  const EventPostersCompanion({
+    this.eventId = const Value.absent(),
+    this.image = const Value.absent(),
+  });
+  EventPostersCompanion.insert({
+    this.eventId = const Value.absent(),
+    required Uint8List image,
+  }) : image = Value(image);
+  static Insertable<EventPoster> custom({
+    Expression<int>? eventId,
+    Expression<Uint8List>? image,
+  }) {
+    return RawValuesInsertable({
+      if (eventId != null) 'event_id': eventId,
+      if (image != null) 'image': image,
+    });
+  }
+
+  EventPostersCompanion copyWith({
+    Value<int>? eventId,
+    Value<Uint8List>? image,
+  }) {
+    return EventPostersCompanion(
+      eventId: eventId ?? this.eventId,
+      image: image ?? this.image,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<Uint8List>(image.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventPostersCompanion(')
+          ..write('eventId: $eventId, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5848,6 +6103,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $DeadlineExtensionsTable deadlineExtensions =
       $DeadlineExtensionsTable(this);
+  late final $EventPostersTable eventPosters = $EventPostersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5866,6 +6122,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     notificationLog,
     deadlineExtensions,
+    eventPosters,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5931,6 +6188,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('deadline_extensions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'events',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('event_posters', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -9894,6 +10158,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   required String location,
   Value<bool> hasReminder,
   Value<String?> organizer,
+  Value<String?> description,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<int> id,
@@ -9903,7 +10168,31 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<String> location,
   Value<bool> hasReminder,
   Value<String?> organizer,
+  Value<String?> description,
 });
+
+final class $$EventsTableReferences
+    extends BaseReferences<_$AppDatabase, $EventsTable, Event> {
+  $$EventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$EventPostersTable, List<EventPoster>>
+  _eventPostersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.eventPosters,
+    aliasName: 'events__id__event_posters__event_id',
+  );
+
+  $$EventPostersTableProcessedTableManager get eventPostersRefs {
+    final manager = $$EventPostersTableTableManager(
+      $_db,
+      $_db.eventPosters,
+    ).filter((f) => f.eventId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_eventPostersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$EventsTableFilterComposer
     extends Composer<_$AppDatabase, $EventsTable> {
@@ -9949,6 +10238,36 @@ class $$EventsTableFilterComposer
     column: $table.organizer,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> eventPostersRefs(
+    Expression<bool> Function($$EventPostersTableFilterComposer f) f,
+  ) {
+    final $$EventPostersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.eventPosters,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventPostersTableFilterComposer(
+            $db: $db,
+            $table: $db.eventPosters,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EventsTableOrderingComposer
@@ -9994,6 +10313,11 @@ class $$EventsTableOrderingComposer
     column: $table.organizer,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$EventsTableAnnotationComposer
@@ -10027,6 +10351,36 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<String> get organizer =>
       $composableBuilder(column: $table.organizer, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  Expression<T> eventPostersRefs<T extends Object>(
+    Expression<T> Function($$EventPostersTableAnnotationComposer a) f,
+  ) {
+    final $$EventPostersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.eventPosters,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventPostersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.eventPosters,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EventsTableTableManager
@@ -10040,9 +10394,9 @@ class $$EventsTableTableManager
           $$EventsTableAnnotationComposer,
           $$EventsTableCreateCompanionBuilder,
           $$EventsTableUpdateCompanionBuilder,
-          (Event, BaseReferences<_$AppDatabase, $EventsTable, Event>),
+          (Event, $$EventsTableReferences),
           Event,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool eventPostersRefs})
         > {
   $$EventsTableTableManager(_$AppDatabase db, $EventsTable table)
     : super(
@@ -10064,6 +10418,7 @@ class $$EventsTableTableManager
                 Value<String> location = const Value.absent(),
                 Value<bool> hasReminder = const Value.absent(),
                 Value<String?> organizer = const Value.absent(),
+                Value<String?> description = const Value.absent(),
               }) => EventsCompanion(
                 id: id,
                 title: title,
@@ -10072,6 +10427,7 @@ class $$EventsTableTableManager
                 location: location,
                 hasReminder: hasReminder,
                 organizer: organizer,
+                description: description,
               ),
           createCompanionCallback:
               ({
@@ -10082,6 +10438,7 @@ class $$EventsTableTableManager
                 required String location,
                 Value<bool> hasReminder = const Value.absent(),
                 Value<String?> organizer = const Value.absent(),
+                Value<String?> description = const Value.absent(),
               }) => EventsCompanion.insert(
                 id: id,
                 title: title,
@@ -10090,20 +10447,46 @@ class $$EventsTableTableManager
                 location: location,
                 hasReminder: hasReminder,
                 organizer: organizer,
+                description: description,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$EventsTable, Event>(table),
-                  BaseReferences<_$AppDatabase, $EventsTable, Event>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$EventsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({eventPostersRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (eventPostersRefs) db.eventPosters],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (eventPostersRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Event,
+                      $EventsTable,
+                      EventPoster,
+                      $EventPostersTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$EventsTableReferences
+                          ._eventPostersRefsTable(db),
+                      managerFromTypedResult: (p0) => $$EventsTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).eventPostersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'event_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -10118,9 +10501,9 @@ typedef $$EventsTableProcessedTableManager =
       $$EventsTableAnnotationComposer,
       $$EventsTableCreateCompanionBuilder,
       $$EventsTableUpdateCompanionBuilder,
-      (Event, BaseReferences<_$AppDatabase, $EventsTable, Event>),
+      (Event, $$EventsTableReferences),
       Event,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool eventPostersRefs})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10897,6 +11280,250 @@ typedef $$DeadlineExtensionsTableProcessedTableManager =
       DeadlineExtension,
       PrefetchHooks Function({bool assignmentId})
     >;
+typedef $$EventPostersTableCreateCompanionBuilder =
+    EventPostersCompanion Function({
+      Value<int> eventId,
+      required Uint8List image,
+    });
+typedef $$EventPostersTableUpdateCompanionBuilder =
+    EventPostersCompanion Function({
+      Value<int> eventId,
+      Value<Uint8List> image,
+    });
+
+final class $$EventPostersTableReferences
+    extends BaseReferences<_$AppDatabase, $EventPostersTable, EventPoster> {
+  $$EventPostersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EventsTable _eventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('event_posters__event_id__events__id');
+
+  $$EventsTableProcessedTableManager get eventId {
+    final $_column = $_itemColumn<int>('event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_eventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EventPostersTableFilterComposer
+    extends Composer<_$AppDatabase, $EventPostersTable> {
+  $$EventPostersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EventsTableFilterComposer get eventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventPostersTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventPostersTable> {
+  $$EventPostersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EventsTableOrderingComposer get eventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventPostersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventPostersTable> {
+  $$EventPostersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+
+  $$EventsTableAnnotationComposer get eventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventPostersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventPostersTable,
+          EventPoster,
+          $$EventPostersTableFilterComposer,
+          $$EventPostersTableOrderingComposer,
+          $$EventPostersTableAnnotationComposer,
+          $$EventPostersTableCreateCompanionBuilder,
+          $$EventPostersTableUpdateCompanionBuilder,
+          (EventPoster, $$EventPostersTableReferences),
+          EventPoster,
+          PrefetchHooks Function({bool eventId})
+        > {
+  $$EventPostersTableTableManager(_$AppDatabase db, $EventPostersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventPostersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventPostersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventPostersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> eventId = const Value.absent(),
+            Value<Uint8List> image = const Value.absent(),
+          }) => EventPostersCompanion(eventId: eventId, image: image),
+          createCompanionCallback: ({
+            Value<int> eventId = const Value.absent(),
+            required Uint8List image,
+          }) => EventPostersCompanion.insert(eventId: eventId, image: image),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EventPostersTable, EventPoster>(table),
+                  $$EventPostersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({eventId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (eventId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.eventId,
+                        referencedTable: $$EventPostersTableReferences
+                            ._eventIdTable(db),
+                        referencedColumn: $$EventPostersTableReferences
+                            ._eventIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EventPostersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventPostersTable,
+      EventPoster,
+      $$EventPostersTableFilterComposer,
+      $$EventPostersTableOrderingComposer,
+      $$EventPostersTableAnnotationComposer,
+      $$EventPostersTableCreateCompanionBuilder,
+      $$EventPostersTableUpdateCompanionBuilder,
+      (EventPoster, $$EventPostersTableReferences),
+      EventPoster,
+      PrefetchHooks Function({bool eventId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10927,4 +11554,6 @@ class $AppDatabaseManager {
       $$NotificationLogTableTableManager(_db, _db.notificationLog);
   $$DeadlineExtensionsTableTableManager get deadlineExtensions =>
       $$DeadlineExtensionsTableTableManager(_db, _db.deadlineExtensions);
+  $$EventPostersTableTableManager get eventPosters =>
+      $$EventPostersTableTableManager(_db, _db.eventPosters);
 }

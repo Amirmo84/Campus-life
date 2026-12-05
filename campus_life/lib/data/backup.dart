@@ -82,6 +82,10 @@ abstract final class Backup {
               (e) => OrderingTerm.asc(e.id),
             ]))
             .get();
+    final posters = {
+      for (final p in await db.select(db.eventPosters).get())
+        p.eventId: p.image,
+    };
     final settings = await db.getAllSettings();
 
     Map<String, Object?> course(Course c) => {
@@ -196,6 +200,12 @@ abstract final class Backup {
             'location': e.location,
             'hasReminder': e.hasReminder,
             'organizer': e.organizer,
+            'description': e.description,
+            // A JPEG of a few hundred KB (scaled down when picked).
+            'poster': switch (posters[e.id]) {
+              final image? => base64Encode(image),
+              null => null,
+            },
           },
       ],
       'settings': {
@@ -242,6 +252,7 @@ abstract final class Backup {
       db.transaction(() async {
         // Children first, so this works even without foreign-key cascades.
         for (final table in <TableInfo>[
+          db.eventPosters,
           db.deadlineExtensions,
           db.projectTasks,
           db.projectPhases,
@@ -314,7 +325,8 @@ abstract final class Backup {
           }
         }
         for (final e in data.events) {
-          await db.into(db.events).insert(e);
+          final eventId = await db.into(db.events).insert(e.row);
+          if (e.poster != null) await db.setPoster(eventId, e.poster);
         }
         await db.setSettings(data.settings);
       });
@@ -332,17 +344,7 @@ class BackupData {
   BackupData._(_Reader r)
     : exportedAt = DateTime.tryParse(r.optString('exportedAt') ?? ''),
       semesters = [for (final s in r.list('semesters')) BackupSemester._(s)],
-      events = [
-        for (final e in r.optList('events'))
-          EventsCompanion.insert(
-            title: e.string('title'),
-            category: e.string('category'),
-            eventDate: e.date('eventDate'),
-            location: e.optString('location') ?? '',
-            hasReminder: Value(e.optBool('hasReminder') ?? false),
-            organizer: Value(e.optString('organizer')),
-          ),
-      ],
+      events = [for (final e in r.optList('events')) BackupEvent._(e)],
       settings = {
         for (final e in r.optMap('settings').entries)
           if (!Backup.isDeviceKey(e.key) && e.value is String)
@@ -351,7 +353,7 @@ class BackupData {
 
   final DateTime? exportedAt;
   final List<BackupSemester> semesters;
-  final List<EventsCompanion> events;
+  final List<BackupEvent> events;
   final Map<String, String> settings;
 
   int get courseCount => semesters.fold(0, (n, s) => n + s.courses.length);
@@ -423,6 +425,22 @@ class BackupCourse {
   final List<BackupAssignment> assignments;
   final List<ExamsCompanion> exams;
   final List<BackupProject> projects;
+}
+
+class BackupEvent {
+  BackupEvent._(_Reader r)
+    : row = EventsCompanion.insert(
+        title: r.string('title'),
+        category: r.string('category'),
+        eventDate: r.date('eventDate'),
+        location: r.optString('location') ?? '',
+        hasReminder: Value(r.optBool('hasReminder') ?? false),
+        organizer: Value(r.optString('organizer')),
+        description: Value(r.optString('description')),
+      ),
+      poster = r.optBytes('poster');
+  final EventsCompanion row;
+  final Uint8List? poster;
 }
 
 class BackupAssignment {
@@ -525,6 +543,18 @@ class _Reader {
   Never _bad(String key) => throw BackupFormatException('bad "$key"');
 
   String string(String k) => optString(k) ?? _bad(k);
+
+  /// Base64 bytes (an event poster).
+  Uint8List? optBytes(String k) {
+    final text = optString(k);
+    if (text == null) return null;
+    try {
+      return base64Decode(text);
+    } on FormatException {
+      _bad(k);
+    }
+  }
+
   String? optString(String k) => switch (_m[k]) {
     null => null,
     final String v => v,

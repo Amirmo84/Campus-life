@@ -236,6 +236,16 @@ class S {
   String get category => _t('دسته‌بندی', 'Category');
   String get location => _t('مکان یا لینک', 'Location or link');
   String get organizer => _t('برگزارکننده', 'Organizer');
+  String get eventDescriptionHint => _t(
+    'برنامه، سخنران‌ها، نحوه ثبت‌نام…',
+    'Programme, speakers, how to register…',
+  );
+  String get poster => _t('پوستر', 'Poster');
+  String get addPoster => _t('افزودن پوستر', 'Add poster');
+  String get changePoster => _t('تغییر', 'Change');
+  String get removePoster => _t('حذف پوستر', 'Remove poster');
+  String get posterError =>
+      _t('این فایل تصویر قابل خواندن نیست', "Couldn't read that image");
   String get reminder => _t('یادآور', 'Reminder');
   String get reminderHint => _t(
     'پیش از شروع رویداد اعلان دریافت کنید',
