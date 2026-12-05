@@ -233,6 +233,17 @@ class _PhaseTileState extends ConsumerState<_PhaseTile> {
               ),
             ),
             children: [
+              if (phase.description != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 4,
+                      bottom: Space.s8,
+                    ),
+                    child: Text(phase.description!),
+                  ),
+                ),
               for (final t in tasks)
                 Row(
                   children: [
@@ -391,12 +402,16 @@ class PhaseFormSheet extends ConsumerStatefulWidget {
 class _PhaseFormSheetState extends ConsumerState<PhaseFormSheet> {
   final _form = GlobalKey<FormState>();
   late final _title = TextEditingController(text: widget.initial?.title);
+  late final _description = TextEditingController(
+    text: widget.initial?.description,
+  );
   late DateTime _deadline =
       widget.initial?.deadline ?? DateTime.now().add(const Duration(days: 14));
 
   @override
   void dispose() {
     _title.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -408,12 +423,14 @@ class _PhaseFormSheetState extends ConsumerState<PhaseFormSheet> {
         projectId: widget.projectId,
         title: _title.text.trim(),
         deadline: _deadline,
+        description: nullIfBlank(_description.text),
       );
     } else {
       await db.updatePhase(
         widget.initial!.id,
         title: _title.text.trim(),
         deadline: _deadline,
+        description: nullIfBlank(_description.text),
       );
     }
     if (mounted) Navigator.pop(context);
@@ -438,6 +455,14 @@ class _PhaseFormSheetState extends ConsumerState<PhaseFormSheet> {
           label: s.deadline,
           value: _deadline,
           onChanged: (d) => setState(() => _deadline = d),
+        ),
+        TextFormField(
+          controller: _description,
+          minLines: 1,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: '${s.description} (${s.optional})',
+          ),
         ),
       ],
     );

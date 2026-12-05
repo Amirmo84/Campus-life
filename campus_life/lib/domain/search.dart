@@ -141,7 +141,7 @@ List<SearchResult> search(String query, SearchSource src, S s) {
     consider(
       kind: SearchKind.project,
       title: '${s.phaseN(x.phase.phaseNumber)}: ${x.phase.title}',
-      otherFields: [x.project.title, x.course.title],
+      otherFields: [x.project.title, x.course.title, x.phase.description],
       subtitle: '${x.project.title} • ${Dates.dayMonth(x.phase.deadline, fa)}',
       target: ReminderTarget.course(x.course.id, CourseTab.projects),
     );
@@ -149,8 +149,8 @@ List<SearchResult> search(String query, SearchSource src, S s) {
   for (final x in src.exams) {
     consider(
       kind: SearchKind.exam,
-      title: '${s.examType(x.exam.examType)} ${x.course.title}',
-      otherFields: [x.exam.topics, x.exam.classroom],
+      title: '${s.examLabel(x.exam.examType, x.exam.title)} ${x.course.title}',
+      otherFields: [x.exam.topics, x.exam.classroom, x.exam.description],
       subtitle: '${Dates.dayMonth(x.exam.examDate, fa)} • ${x.exam.classroom}',
       target: ReminderTarget.course(x.course.id, CourseTab.exams),
     );

@@ -342,6 +342,22 @@ class S {
   String get fileAccessFailed =>
       _t('دسترسی به فایل ممکن نشد.', "Couldn't access the file.");
 
+  // Schema v4: extension history (§9.2), exam title/description (§3.4.3)
+  String get examTitleLabel => _t('عنوان', 'Title');
+  String get examTitleHint => _t('مثلاً کوییز ۲', 'e.g. Quiz 2');
+
+  /// An exam's name: its own title, else its type ("Midterm").
+  String examLabel(String type, String? title) => title ?? examType(type);
+  String extensionHistory(int n) =>
+      _t('تاریخچه تمدید ($n)', 'Extension history ($n)');
+  String get extensionHistoryTitle =>
+      _t('تاریخچه تمدید مهلت', 'Deadline extension history');
+  String extensionFromTo(String from, String to) =>
+      _t('از $from به $to', '$from → $to');
+  String extensionNumber(int n) => _t('تمدید $n', 'Extension $n');
+  String recordedOn(String date) => _t('ثبت: $date', 'Recorded $date');
+  String get noReasonGiven => _t('بدون توضیح', 'No reason given');
+
   // Quick add (Product Overview §3.1) and week start (§7)
   String get quickAdd => _t('ثبت سریع', 'Quick add');
   String get whichCourse => _t('برای کدام درس؟', 'Which course?');

@@ -165,7 +165,7 @@ List<AgendaItem> agendaForDay(
         kind: AgendaKind.exam,
         time: x.exam.examDate,
         title: x.course.title,
-        subtitle: x.exam.classroom,
+        subtitle: [?x.exam.title, x.exam.classroom].join(' • '),
         course: x.course,
         refId: x.exam.id,
       ),

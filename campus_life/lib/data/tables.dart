@@ -96,6 +96,9 @@ class ProjectPhases extends Table {
       integer().references(Projects, #id, onDelete: KeyAction.cascade)();
   IntColumn get phaseNumber => integer()();
   TextColumn get title => text()();
+
+  /// Schema v4 (Product Overview §3.4.2: each phase has a description).
+  TextColumn get description => text().nullable()();
   IntColumn get deadline => integer().map(epochMs)();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
 }
@@ -117,6 +120,11 @@ class Exams extends Table {
 
   /// 'midterm' | 'final' | 'quiz'
   TextColumn get examType => text()();
+
+  /// Schema v4 (Product Overview §3.4.3): an optional name such as
+  /// "Quiz 2", and notes. Without a title the type is shown.
+  TextColumn get title => text().nullable()();
+  TextColumn get description => text().nullable()();
   IntColumn get examDate => integer().map(epochMs)();
   TextColumn get classroom => text()();
   TextColumn get seatNumber => text().nullable()();
@@ -124,6 +132,25 @@ class Exams extends Table {
   IntColumn get prepPercent => integer()
       .withDefault(const Constant(0))
       .check(prepPercent.isBetweenValues(0, 100))();
+}
+
+/// Every deadline extension of an assignment (schema v4, Product Overview
+/// §9.2: the original deadline is kept, and the history of extensions and
+/// their reasons must not be lost). `assignments.extended_deadline` and
+/// `extension_reason` still hold the latest one, for quick reads.
+@DataClassName('DeadlineExtension')
+class DeadlineExtensions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get assignmentId =>
+      integer().references(Assignments, #id, onDelete: KeyAction.cascade)();
+
+  /// The deadline in force before this extension.
+  IntColumn get previousDeadline => integer().map(epochMs)();
+  IntColumn get newDeadline => integer().map(epochMs)();
+  TextColumn get reason => text().nullable()();
+
+  /// When the extension was recorded.
+  IntColumn get createdAt => integer().map(epochMs)();
 }
 
 // 2.10

@@ -115,6 +115,7 @@ class ProjectView {
     Events,
     AppSettings,
     NotificationLog,
+    DeadlineExtensions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -125,7 +126,9 @@ class AppDatabase extends _$AppDatabase {
   /// v1: the 10 tables of DATABASE_SCHEMA.md.
   /// v2: + app_settings (preferences and student profile).
   /// v3: + notification_log (scheduled and recent notifications).
-  int get schemaVersion => 3;
+  /// v4: + deadline_extensions (extension history); exams.title and
+  ///     exams.description; project_phases.description.
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,6 +136,20 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(appSettings);
       if (from < 3) await m.createTable(notificationLog);
+      if (from < 4) {
+        await m.addColumn(exams, exams.title);
+        await m.addColumn(exams, exams.description);
+        await m.addColumn(projectPhases, projectPhases.description);
+        await m.createTable(deadlineExtensions);
+        // Until v4 only the latest extension was kept: record it as the
+        // first history entry (from the original deadline).
+        await customStatement(
+          'INSERT INTO deadline_extensions '
+          '(assignment_id, previous_deadline, new_deadline, reason, created_at) '
+          'SELECT id, original_deadline, extended_deadline, extension_reason, '
+          'created_at FROM assignments WHERE extended_deadline IS NOT NULL',
+        );
+      }
     },
     beforeOpen: (details) async {
       // Required for ON DELETE CASCADE to work in SQLite.
@@ -455,13 +472,43 @@ class AppDatabase extends _$AppDatabase {
 
   /// Keeps `original_deadline` untouched and records the extension separately
   /// (Product Overview §9.2).
-  Future<void> extendDeadline(int id, DateTime newDeadline, String? reason) =>
-      (update(assignments)..where((a) => a.id.equals(id))).write(
-        AssignmentsCompanion(
-          extendedDeadline: Value(newDeadline),
-          extensionReason: Value(reason),
-        ),
-      );
+  /// Extends an assignment: the original deadline stays, the new one and
+  /// its reason become current, and the change is added to the history.
+  Future<void> extendDeadline(
+    int id,
+    DateTime newDeadline,
+    String? reason, {
+    DateTime? now,
+  }) => transaction(() async {
+    final a = await (select(
+      assignments,
+    )..where((a) => a.id.equals(id))).getSingle();
+    await into(deadlineExtensions).insert(
+      DeadlineExtensionsCompanion.insert(
+        assignmentId: id,
+        previousDeadline: a.extendedDeadline ?? a.originalDeadline,
+        newDeadline: newDeadline,
+        reason: Value(reason),
+        createdAt: now ?? DateTime.now(),
+      ),
+    );
+    await (update(assignments)..where((a) => a.id.equals(id))).write(
+      AssignmentsCompanion(
+        extendedDeadline: Value(newDeadline),
+        extensionReason: Value(reason),
+      ),
+    );
+  });
+
+  /// An assignment's extensions, oldest first.
+  Stream<List<DeadlineExtension>> watchExtensions(int assignmentId) =>
+      (select(deadlineExtensions)
+            ..where((e) => e.assignmentId.equals(assignmentId))
+            ..orderBy([
+              (e) => OrderingTerm.asc(e.createdAt),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+          .watch();
 
   Future<void> updateAssignment(
     int id, {
@@ -602,6 +649,7 @@ class AppDatabase extends _$AppDatabase {
     required int projectId,
     required String title,
     required DateTime deadline,
+    String? description,
   }) async {
     final maxNumber = projectPhases.phaseNumber.max();
     final current =
@@ -616,6 +664,7 @@ class AppDatabase extends _$AppDatabase {
         phaseNumber: (current ?? 0) + 1,
         title: title,
         deadline: deadline,
+        description: Value(description),
       ),
     );
   }
@@ -624,8 +673,13 @@ class AppDatabase extends _$AppDatabase {
     int id, {
     required String title,
     required DateTime deadline,
+    String? description,
   }) => (update(projectPhases)..where((p) => p.id.equals(id))).write(
-    ProjectPhasesCompanion(title: Value(title), deadline: Value(deadline)),
+    ProjectPhasesCompanion(
+      title: Value(title),
+      deadline: Value(deadline),
+      description: Value(description),
+    ),
   );
 
   Future<void> setPhaseCompleted(int id, bool done) =>

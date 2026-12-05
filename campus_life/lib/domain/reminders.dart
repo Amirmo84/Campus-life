@@ -271,7 +271,7 @@ List<PlannedReminder> planReminders(
           id: _id(ReminderKind.exam, x.exam.id, i),
           fireAt: fires[i],
           subjectAt: at,
-          title: s.reminderExam(s.examType(x.exam.examType)),
+          title: s.reminderExam(s.examLabel(x.exam.examType, x.exam.title)),
           body:
               '${x.course.title} • ${x.exam.classroom} • '
               '${whenPhrase(s, at, fires[i])}',

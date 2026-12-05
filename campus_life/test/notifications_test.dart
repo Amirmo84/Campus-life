@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'support/old_schema.dart';
+
 import 'package:campus_life/core/l10n/strings.dart';
 import 'package:campus_life/core/theme/app_theme.dart';
 import 'package:campus_life/data/database.dart';
@@ -412,6 +414,7 @@ void main() {
     final file = File('${dir.path}/db.sqlite');
     var db = AppDatabase(NativeDatabase(file));
     await db.setSetting(SettingKeys.locale, 'en');
+    await downgradeToV3(db);
     await db.customStatement('DROP TABLE notification_log');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();

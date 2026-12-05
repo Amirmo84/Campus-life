@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'support/old_schema.dart';
+
 import 'package:campus_life/core/theme/app_theme.dart';
 import 'package:campus_life/data/database.dart';
 import 'package:campus_life/providers.dart';
@@ -27,6 +29,7 @@ void main() {
           start: DateTime(2026, 9, 1),
           end: DateTime(2027, 1, 1),
         );
+        await downgradeToV3(db);
         await db.customStatement('DROP TABLE app_settings');
         await db.customStatement('DROP TABLE notification_log');
         await db.customStatement('PRAGMA user_version = 1');

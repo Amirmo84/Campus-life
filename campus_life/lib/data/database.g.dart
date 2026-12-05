@@ -2878,6 +2878,17 @@ class $ProjectPhasesTable extends ProjectPhases
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> deadline =
       GeneratedColumn<int>(
@@ -2908,6 +2919,7 @@ class $ProjectPhasesTable extends ProjectPhases
     projectId,
     phaseNumber,
     title,
+    description,
     deadline,
     isCompleted,
   ];
@@ -2953,6 +2965,15 @@ class $ProjectPhasesTable extends ProjectPhases
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_completed')) {
       context.handle(
         _isCompletedMeta,
@@ -2987,6 +3008,10 @@ class $ProjectPhasesTable extends ProjectPhases
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
       deadline: $ProjectPhasesTable.$converterdeadline.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -3013,6 +3038,9 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
   final int projectId;
   final int phaseNumber;
   final String title;
+
+  /// Schema v4 (Product Overview §3.4.2: each phase has a description).
+  final String? description;
   final DateTime deadline;
   final bool isCompleted;
   const ProjectPhase({
@@ -3020,6 +3048,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
     required this.projectId,
     required this.phaseNumber,
     required this.title,
+    this.description,
     required this.deadline,
     required this.isCompleted,
   });
@@ -3030,6 +3059,9 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
     map['project_id'] = Variable<int>(projectId);
     map['phase_number'] = Variable<int>(phaseNumber);
     map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
     {
       map['deadline'] = Variable<int>(
         $ProjectPhasesTable.$converterdeadline.toSql(deadline),
@@ -3045,6 +3077,9 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
       projectId: Value(projectId),
       phaseNumber: Value(phaseNumber),
       title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       deadline: Value(deadline),
       isCompleted: Value(isCompleted),
     );
@@ -3060,6 +3095,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
       projectId: serializer.fromJson<int>(json['projectId']),
       phaseNumber: serializer.fromJson<int>(json['phaseNumber']),
       title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
       deadline: serializer.fromJson<DateTime>(json['deadline']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
     );
@@ -3072,6 +3108,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
       'projectId': serializer.toJson<int>(projectId),
       'phaseNumber': serializer.toJson<int>(phaseNumber),
       'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
       'deadline': serializer.toJson<DateTime>(deadline),
       'isCompleted': serializer.toJson<bool>(isCompleted),
     };
@@ -3082,6 +3119,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
     int? projectId,
     int? phaseNumber,
     String? title,
+    Value<String?> description = const Value.absent(),
     DateTime? deadline,
     bool? isCompleted,
   }) => ProjectPhase(
@@ -3089,6 +3127,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
     projectId: projectId ?? this.projectId,
     phaseNumber: phaseNumber ?? this.phaseNumber,
     title: title ?? this.title,
+    description: description.present ? description.value : this.description,
     deadline: deadline ?? this.deadline,
     isCompleted: isCompleted ?? this.isCompleted,
   );
@@ -3100,6 +3139,9 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
           ? data.phaseNumber.value
           : this.phaseNumber,
       title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       deadline: data.deadline.present ? data.deadline.value : this.deadline,
       isCompleted: data.isCompleted.present
           ? data.isCompleted.value
@@ -3114,6 +3156,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
           ..write('projectId: $projectId, ')
           ..write('phaseNumber: $phaseNumber, ')
           ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('deadline: $deadline, ')
           ..write('isCompleted: $isCompleted')
           ..write(')'))
@@ -3121,8 +3164,15 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, projectId, phaseNumber, title, deadline, isCompleted);
+  int get hashCode => Object.hash(
+    id,
+    projectId,
+    phaseNumber,
+    title,
+    description,
+    deadline,
+    isCompleted,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3131,6 +3181,7 @@ class ProjectPhase extends DataClass implements Insertable<ProjectPhase> {
           other.projectId == this.projectId &&
           other.phaseNumber == this.phaseNumber &&
           other.title == this.title &&
+          other.description == this.description &&
           other.deadline == this.deadline &&
           other.isCompleted == this.isCompleted);
 }
@@ -3140,6 +3191,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
   final Value<int> projectId;
   final Value<int> phaseNumber;
   final Value<String> title;
+  final Value<String?> description;
   final Value<DateTime> deadline;
   final Value<bool> isCompleted;
   const ProjectPhasesCompanion({
@@ -3147,6 +3199,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
     this.projectId = const Value.absent(),
     this.phaseNumber = const Value.absent(),
     this.title = const Value.absent(),
+    this.description = const Value.absent(),
     this.deadline = const Value.absent(),
     this.isCompleted = const Value.absent(),
   });
@@ -3155,6 +3208,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
     required int projectId,
     required int phaseNumber,
     required String title,
+    this.description = const Value.absent(),
     required DateTime deadline,
     this.isCompleted = const Value.absent(),
   }) : projectId = Value(projectId),
@@ -3166,6 +3220,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
     Expression<int>? projectId,
     Expression<int>? phaseNumber,
     Expression<String>? title,
+    Expression<String>? description,
     Expression<int>? deadline,
     Expression<bool>? isCompleted,
   }) {
@@ -3174,6 +3229,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
       if (projectId != null) 'project_id': projectId,
       if (phaseNumber != null) 'phase_number': phaseNumber,
       if (title != null) 'title': title,
+      if (description != null) 'description': description,
       if (deadline != null) 'deadline': deadline,
       if (isCompleted != null) 'is_completed': isCompleted,
     });
@@ -3184,6 +3240,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
     Value<int>? projectId,
     Value<int>? phaseNumber,
     Value<String>? title,
+    Value<String?>? description,
     Value<DateTime>? deadline,
     Value<bool>? isCompleted,
   }) {
@@ -3192,6 +3249,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
       projectId: projectId ?? this.projectId,
       phaseNumber: phaseNumber ?? this.phaseNumber,
       title: title ?? this.title,
+      description: description ?? this.description,
       deadline: deadline ?? this.deadline,
       isCompleted: isCompleted ?? this.isCompleted,
     );
@@ -3212,6 +3270,9 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (deadline.present) {
       map['deadline'] = Variable<int>(
         $ProjectPhasesTable.$converterdeadline.toSql(deadline.value),
@@ -3230,6 +3291,7 @@ class ProjectPhasesCompanion extends UpdateCompanion<ProjectPhase> {
           ..write('projectId: $projectId, ')
           ..write('phaseNumber: $phaseNumber, ')
           ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('deadline: $deadline, ')
           ..write('isCompleted: $isCompleted')
           ..write(')'))
@@ -3587,6 +3649,26 @@ class $ExamsTable extends Exams with TableInfo<$ExamsTable, Exam> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> examDate =
       GeneratedColumn<int>(
@@ -3645,6 +3727,8 @@ class $ExamsTable extends Exams with TableInfo<$ExamsTable, Exam> {
     id,
     courseId,
     examType,
+    title,
+    description,
     examDate,
     classroom,
     seatNumber,
@@ -3681,6 +3765,21 @@ class $ExamsTable extends Exams with TableInfo<$ExamsTable, Exam> {
       );
     } else if (isInserting) {
       context.missing(_examTypeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
     }
     if (data.containsKey('classroom')) {
       context.handle(
@@ -3732,6 +3831,14 @@ class $ExamsTable extends Exams with TableInfo<$ExamsTable, Exam> {
         DriftSqlType.string,
         data['${effectivePrefix}exam_type'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
       examDate: $ExamsTable.$converterexamDate.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -3771,6 +3878,11 @@ class Exam extends DataClass implements Insertable<Exam> {
 
   /// 'midterm' | 'final' | 'quiz'
   final String examType;
+
+  /// Schema v4 (Product Overview §3.4.3): an optional name such as
+  /// "Quiz 2", and notes. Without a title the type is shown.
+  final String? title;
+  final String? description;
   final DateTime examDate;
   final String classroom;
   final String? seatNumber;
@@ -3780,6 +3892,8 @@ class Exam extends DataClass implements Insertable<Exam> {
     required this.id,
     required this.courseId,
     required this.examType,
+    this.title,
+    this.description,
     required this.examDate,
     required this.classroom,
     this.seatNumber,
@@ -3792,6 +3906,12 @@ class Exam extends DataClass implements Insertable<Exam> {
     map['id'] = Variable<int>(id);
     map['course_id'] = Variable<int>(courseId);
     map['exam_type'] = Variable<String>(examType);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
     {
       map['exam_date'] = Variable<int>(
         $ExamsTable.$converterexamDate.toSql(examDate),
@@ -3813,6 +3933,12 @@ class Exam extends DataClass implements Insertable<Exam> {
       id: Value(id),
       courseId: Value(courseId),
       examType: Value(examType),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       examDate: Value(examDate),
       classroom: Value(classroom),
       seatNumber: seatNumber == null && nullToAbsent
@@ -3834,6 +3960,8 @@ class Exam extends DataClass implements Insertable<Exam> {
       id: serializer.fromJson<int>(json['id']),
       courseId: serializer.fromJson<int>(json['courseId']),
       examType: serializer.fromJson<String>(json['examType']),
+      title: serializer.fromJson<String?>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
       examDate: serializer.fromJson<DateTime>(json['examDate']),
       classroom: serializer.fromJson<String>(json['classroom']),
       seatNumber: serializer.fromJson<String?>(json['seatNumber']),
@@ -3848,6 +3976,8 @@ class Exam extends DataClass implements Insertable<Exam> {
       'id': serializer.toJson<int>(id),
       'courseId': serializer.toJson<int>(courseId),
       'examType': serializer.toJson<String>(examType),
+      'title': serializer.toJson<String?>(title),
+      'description': serializer.toJson<String?>(description),
       'examDate': serializer.toJson<DateTime>(examDate),
       'classroom': serializer.toJson<String>(classroom),
       'seatNumber': serializer.toJson<String?>(seatNumber),
@@ -3860,6 +3990,8 @@ class Exam extends DataClass implements Insertable<Exam> {
     int? id,
     int? courseId,
     String? examType,
+    Value<String?> title = const Value.absent(),
+    Value<String?> description = const Value.absent(),
     DateTime? examDate,
     String? classroom,
     Value<String?> seatNumber = const Value.absent(),
@@ -3869,6 +4001,8 @@ class Exam extends DataClass implements Insertable<Exam> {
     id: id ?? this.id,
     courseId: courseId ?? this.courseId,
     examType: examType ?? this.examType,
+    title: title.present ? title.value : this.title,
+    description: description.present ? description.value : this.description,
     examDate: examDate ?? this.examDate,
     classroom: classroom ?? this.classroom,
     seatNumber: seatNumber.present ? seatNumber.value : this.seatNumber,
@@ -3880,6 +4014,10 @@ class Exam extends DataClass implements Insertable<Exam> {
       id: data.id.present ? data.id.value : this.id,
       courseId: data.courseId.present ? data.courseId.value : this.courseId,
       examType: data.examType.present ? data.examType.value : this.examType,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       examDate: data.examDate.present ? data.examDate.value : this.examDate,
       classroom: data.classroom.present ? data.classroom.value : this.classroom,
       seatNumber: data.seatNumber.present
@@ -3898,6 +4036,8 @@ class Exam extends DataClass implements Insertable<Exam> {
           ..write('id: $id, ')
           ..write('courseId: $courseId, ')
           ..write('examType: $examType, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('examDate: $examDate, ')
           ..write('classroom: $classroom, ')
           ..write('seatNumber: $seatNumber, ')
@@ -3912,6 +4052,8 @@ class Exam extends DataClass implements Insertable<Exam> {
     id,
     courseId,
     examType,
+    title,
+    description,
     examDate,
     classroom,
     seatNumber,
@@ -3925,6 +4067,8 @@ class Exam extends DataClass implements Insertable<Exam> {
           other.id == this.id &&
           other.courseId == this.courseId &&
           other.examType == this.examType &&
+          other.title == this.title &&
+          other.description == this.description &&
           other.examDate == this.examDate &&
           other.classroom == this.classroom &&
           other.seatNumber == this.seatNumber &&
@@ -3936,6 +4080,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
   final Value<int> id;
   final Value<int> courseId;
   final Value<String> examType;
+  final Value<String?> title;
+  final Value<String?> description;
   final Value<DateTime> examDate;
   final Value<String> classroom;
   final Value<String?> seatNumber;
@@ -3945,6 +4091,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
     this.id = const Value.absent(),
     this.courseId = const Value.absent(),
     this.examType = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
     this.examDate = const Value.absent(),
     this.classroom = const Value.absent(),
     this.seatNumber = const Value.absent(),
@@ -3955,6 +4103,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
     this.id = const Value.absent(),
     required int courseId,
     required String examType,
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
     required DateTime examDate,
     required String classroom,
     this.seatNumber = const Value.absent(),
@@ -3968,6 +4118,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
     Expression<int>? id,
     Expression<int>? courseId,
     Expression<String>? examType,
+    Expression<String>? title,
+    Expression<String>? description,
     Expression<int>? examDate,
     Expression<String>? classroom,
     Expression<String>? seatNumber,
@@ -3978,6 +4130,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
       if (id != null) 'id': id,
       if (courseId != null) 'course_id': courseId,
       if (examType != null) 'exam_type': examType,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
       if (examDate != null) 'exam_date': examDate,
       if (classroom != null) 'classroom': classroom,
       if (seatNumber != null) 'seat_number': seatNumber,
@@ -3990,6 +4144,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
     Value<int>? id,
     Value<int>? courseId,
     Value<String>? examType,
+    Value<String?>? title,
+    Value<String?>? description,
     Value<DateTime>? examDate,
     Value<String>? classroom,
     Value<String?>? seatNumber,
@@ -4000,6 +4156,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
       id: id ?? this.id,
       courseId: courseId ?? this.courseId,
       examType: examType ?? this.examType,
+      title: title ?? this.title,
+      description: description ?? this.description,
       examDate: examDate ?? this.examDate,
       classroom: classroom ?? this.classroom,
       seatNumber: seatNumber ?? this.seatNumber,
@@ -4019,6 +4177,12 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
     }
     if (examType.present) {
       map['exam_type'] = Variable<String>(examType.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
     }
     if (examDate.present) {
       map['exam_date'] = Variable<int>(
@@ -4046,6 +4210,8 @@ class ExamsCompanion extends UpdateCompanion<Exam> {
           ..write('id: $id, ')
           ..write('courseId: $courseId, ')
           ..write('examType: $examType, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('examDate: $examDate, ')
           ..write('classroom: $classroom, ')
           ..write('seatNumber: $seatNumber, ')
@@ -5235,6 +5401,433 @@ class NotificationLogCompanion extends UpdateCompanion<LoggedNotification> {
   }
 }
 
+class $DeadlineExtensionsTable extends DeadlineExtensions
+    with TableInfo<$DeadlineExtensionsTable, DeadlineExtension> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeadlineExtensionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _assignmentIdMeta = const VerificationMeta(
+    'assignmentId',
+  );
+  @override
+  late final GeneratedColumn<int> assignmentId = GeneratedColumn<int>(
+    'assignment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assignments (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> previousDeadline =
+      GeneratedColumn<int>(
+        'previous_deadline',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>(
+        $DeadlineExtensionsTable.$converterpreviousDeadline,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> newDeadline =
+      GeneratedColumn<int>(
+        'new_deadline',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DeadlineExtensionsTable.$converternewDeadline);
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
+      GeneratedColumn<int>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DeadlineExtensionsTable.$convertercreatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    assignmentId,
+    previousDeadline,
+    newDeadline,
+    reason,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deadline_extensions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeadlineExtension> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('assignment_id')) {
+      context.handle(
+        _assignmentIdMeta,
+        assignmentId.isAcceptableOrUnknown(
+          data['assignment_id']!,
+          _assignmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_assignmentIdMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeadlineExtension map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeadlineExtension(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      assignmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}assignment_id'],
+      )!,
+      previousDeadline: $DeadlineExtensionsTable.$converterpreviousDeadline
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.int,
+              data['${effectivePrefix}previous_deadline'],
+            )!,
+          ),
+      newDeadline: $DeadlineExtensionsTable.$converternewDeadline.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}new_deadline'],
+        )!,
+      ),
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      createdAt: $DeadlineExtensionsTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $DeadlineExtensionsTable createAlias(String alias) {
+    return $DeadlineExtensionsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterpreviousDeadline = epochMs;
+  static TypeConverter<DateTime, int> $converternewDeadline = epochMs;
+  static TypeConverter<DateTime, int> $convertercreatedAt = epochMs;
+}
+
+class DeadlineExtension extends DataClass
+    implements Insertable<DeadlineExtension> {
+  final int id;
+  final int assignmentId;
+
+  /// The deadline in force before this extension.
+  final DateTime previousDeadline;
+  final DateTime newDeadline;
+  final String? reason;
+
+  /// When the extension was recorded.
+  final DateTime createdAt;
+  const DeadlineExtension({
+    required this.id,
+    required this.assignmentId,
+    required this.previousDeadline,
+    required this.newDeadline,
+    this.reason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['assignment_id'] = Variable<int>(assignmentId);
+    {
+      map['previous_deadline'] = Variable<int>(
+        $DeadlineExtensionsTable.$converterpreviousDeadline.toSql(
+          previousDeadline,
+        ),
+      );
+    }
+    {
+      map['new_deadline'] = Variable<int>(
+        $DeadlineExtensionsTable.$converternewDeadline.toSql(newDeadline),
+      );
+    }
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    {
+      map['created_at'] = Variable<int>(
+        $DeadlineExtensionsTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    return map;
+  }
+
+  DeadlineExtensionsCompanion toCompanion(bool nullToAbsent) {
+    return DeadlineExtensionsCompanion(
+      id: Value(id),
+      assignmentId: Value(assignmentId),
+      previousDeadline: Value(previousDeadline),
+      newDeadline: Value(newDeadline),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DeadlineExtension.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeadlineExtension(
+      id: serializer.fromJson<int>(json['id']),
+      assignmentId: serializer.fromJson<int>(json['assignmentId']),
+      previousDeadline: serializer.fromJson<DateTime>(json['previousDeadline']),
+      newDeadline: serializer.fromJson<DateTime>(json['newDeadline']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'assignmentId': serializer.toJson<int>(assignmentId),
+      'previousDeadline': serializer.toJson<DateTime>(previousDeadline),
+      'newDeadline': serializer.toJson<DateTime>(newDeadline),
+      'reason': serializer.toJson<String?>(reason),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  DeadlineExtension copyWith({
+    int? id,
+    int? assignmentId,
+    DateTime? previousDeadline,
+    DateTime? newDeadline,
+    Value<String?> reason = const Value.absent(),
+    DateTime? createdAt,
+  }) => DeadlineExtension(
+    id: id ?? this.id,
+    assignmentId: assignmentId ?? this.assignmentId,
+    previousDeadline: previousDeadline ?? this.previousDeadline,
+    newDeadline: newDeadline ?? this.newDeadline,
+    reason: reason.present ? reason.value : this.reason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DeadlineExtension copyWithCompanion(DeadlineExtensionsCompanion data) {
+    return DeadlineExtension(
+      id: data.id.present ? data.id.value : this.id,
+      assignmentId: data.assignmentId.present
+          ? data.assignmentId.value
+          : this.assignmentId,
+      previousDeadline: data.previousDeadline.present
+          ? data.previousDeadline.value
+          : this.previousDeadline,
+      newDeadline: data.newDeadline.present
+          ? data.newDeadline.value
+          : this.newDeadline,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeadlineExtension(')
+          ..write('id: $id, ')
+          ..write('assignmentId: $assignmentId, ')
+          ..write('previousDeadline: $previousDeadline, ')
+          ..write('newDeadline: $newDeadline, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    assignmentId,
+    previousDeadline,
+    newDeadline,
+    reason,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeadlineExtension &&
+          other.id == this.id &&
+          other.assignmentId == this.assignmentId &&
+          other.previousDeadline == this.previousDeadline &&
+          other.newDeadline == this.newDeadline &&
+          other.reason == this.reason &&
+          other.createdAt == this.createdAt);
+}
+
+class DeadlineExtensionsCompanion extends UpdateCompanion<DeadlineExtension> {
+  final Value<int> id;
+  final Value<int> assignmentId;
+  final Value<DateTime> previousDeadline;
+  final Value<DateTime> newDeadline;
+  final Value<String?> reason;
+  final Value<DateTime> createdAt;
+  const DeadlineExtensionsCompanion({
+    this.id = const Value.absent(),
+    this.assignmentId = const Value.absent(),
+    this.previousDeadline = const Value.absent(),
+    this.newDeadline = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  DeadlineExtensionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int assignmentId,
+    required DateTime previousDeadline,
+    required DateTime newDeadline,
+    this.reason = const Value.absent(),
+    required DateTime createdAt,
+  }) : assignmentId = Value(assignmentId),
+       previousDeadline = Value(previousDeadline),
+       newDeadline = Value(newDeadline),
+       createdAt = Value(createdAt);
+  static Insertable<DeadlineExtension> custom({
+    Expression<int>? id,
+    Expression<int>? assignmentId,
+    Expression<int>? previousDeadline,
+    Expression<int>? newDeadline,
+    Expression<String>? reason,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (assignmentId != null) 'assignment_id': assignmentId,
+      if (previousDeadline != null) 'previous_deadline': previousDeadline,
+      if (newDeadline != null) 'new_deadline': newDeadline,
+      if (reason != null) 'reason': reason,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  DeadlineExtensionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? assignmentId,
+    Value<DateTime>? previousDeadline,
+    Value<DateTime>? newDeadline,
+    Value<String?>? reason,
+    Value<DateTime>? createdAt,
+  }) {
+    return DeadlineExtensionsCompanion(
+      id: id ?? this.id,
+      assignmentId: assignmentId ?? this.assignmentId,
+      previousDeadline: previousDeadline ?? this.previousDeadline,
+      newDeadline: newDeadline ?? this.newDeadline,
+      reason: reason ?? this.reason,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (assignmentId.present) {
+      map['assignment_id'] = Variable<int>(assignmentId.value);
+    }
+    if (previousDeadline.present) {
+      map['previous_deadline'] = Variable<int>(
+        $DeadlineExtensionsTable.$converterpreviousDeadline.toSql(
+          previousDeadline.value,
+        ),
+      );
+    }
+    if (newDeadline.present) {
+      map['new_deadline'] = Variable<int>(
+        $DeadlineExtensionsTable.$converternewDeadline.toSql(newDeadline.value),
+      );
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $DeadlineExtensionsTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeadlineExtensionsCompanion(')
+          ..write('id: $id, ')
+          ..write('assignmentId: $assignmentId, ')
+          ..write('previousDeadline: $previousDeadline, ')
+          ..write('newDeadline: $newDeadline, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5253,6 +5846,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotificationLogTable notificationLog = $NotificationLogTable(
     this,
   );
+  late final $DeadlineExtensionsTable deadlineExtensions =
+      $DeadlineExtensionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5270,6 +5865,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     events,
     appSettings,
     notificationLog,
+    deadlineExtensions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5328,6 +5924,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exams', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'assignments',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('deadline_extensions', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -6880,6 +7483,27 @@ final class $$AssignmentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DeadlineExtensionsTable, List<DeadlineExtension>>
+  _deadlineExtensionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deadlineExtensions,
+        aliasName: 'assignments__id__deadline_extensions__assignment_id',
+      );
+
+  $$DeadlineExtensionsTableProcessedTableManager get deadlineExtensionsRefs {
+    final manager = $$DeadlineExtensionsTableTableManager(
+      $_db,
+      $_db.deadlineExtensions,
+    ).filter((f) => f.assignmentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deadlineExtensionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AssignmentsTableFilterComposer
@@ -6973,6 +7597,31 @@ class $$AssignmentsTableFilterComposer
           }) => $$ChecklistItemsTableFilterComposer(
             $db: $db,
             $table: $db.checklistItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> deadlineExtensionsRefs(
+    Expression<bool> Function($$DeadlineExtensionsTableFilterComposer f) f,
+  ) {
+    final $$DeadlineExtensionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deadlineExtensions,
+      getReferencedColumn: (t) => t.assignmentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeadlineExtensionsTableFilterComposer(
+            $db: $db,
+            $table: $db.deadlineExtensions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7148,6 +7797,32 @@ class $$AssignmentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> deadlineExtensionsRefs<T extends Object>(
+    Expression<T> Function($$DeadlineExtensionsTableAnnotationComposer a) f,
+  ) {
+    final $$DeadlineExtensionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deadlineExtensions,
+          getReferencedColumn: (t) => t.assignmentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeadlineExtensionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deadlineExtensions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$AssignmentsTableTableManager
@@ -7163,7 +7838,11 @@ class $$AssignmentsTableTableManager
           $$AssignmentsTableUpdateCompanionBuilder,
           (Assignment, $$AssignmentsTableReferences),
           Assignment,
-          PrefetchHooks Function({bool courseId, bool checklistItemsRefs})
+          PrefetchHooks Function({
+            bool courseId,
+            bool checklistItemsRefs,
+            bool deadlineExtensionsRefs,
+          })
         > {
   $$AssignmentsTableTableManager(_$AppDatabase db, $AssignmentsTable table)
     : super(
@@ -7229,11 +7908,16 @@ class $$AssignmentsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({courseId = false, checklistItemsRefs = false}) {
+              ({
+                courseId = false,
+                checklistItemsRefs = false,
+                deadlineExtensionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (checklistItemsRefs) db.checklistItems,
+                    if (deadlineExtensionsRefs) db.deadlineExtensions,
                   ],
                   addJoins:
                       <
@@ -7287,6 +7971,26 @@ class $$AssignmentsTableTableManager
                           referencedColumn: 'assignment_id',
                           typedResults: items,
                         ),
+                      if (deadlineExtensionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Assignment,
+                          $AssignmentsTable,
+                          DeadlineExtension,
+                          $DeadlineExtensionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssignmentsTableReferences
+                              ._deadlineExtensionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssignmentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deadlineExtensionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'assignment_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7307,7 +8011,11 @@ typedef $$AssignmentsTableProcessedTableManager =
       $$AssignmentsTableUpdateCompanionBuilder,
       (Assignment, $$AssignmentsTableReferences),
       Assignment,
-      PrefetchHooks Function({bool courseId, bool checklistItemsRefs})
+      PrefetchHooks Function({
+        bool courseId,
+        bool checklistItemsRefs,
+        bool deadlineExtensionsRefs,
+      })
     >;
 typedef $$ChecklistItemsTableCreateCompanionBuilder =
     ChecklistItemsCompanion Function({
@@ -8033,6 +8741,7 @@ typedef $$ProjectPhasesTableCreateCompanionBuilder =
       required int projectId,
       required int phaseNumber,
       required String title,
+      Value<String?> description,
       required DateTime deadline,
       Value<bool> isCompleted,
     });
@@ -8042,6 +8751,7 @@ typedef $$ProjectPhasesTableUpdateCompanionBuilder =
       Value<int> projectId,
       Value<int> phaseNumber,
       Value<String> title,
+      Value<String?> description,
       Value<DateTime> deadline,
       Value<bool> isCompleted,
     });
@@ -8111,6 +8821,11 @@ class $$ProjectPhasesTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8198,6 +8913,11 @@ class $$ProjectPhasesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get deadline => $composableBuilder(
     column: $table.deadline,
     builder: (column) => ColumnOrderings(column),
@@ -8251,6 +8971,11 @@ class $$ProjectPhasesTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime, int> get deadline =>
       $composableBuilder(column: $table.deadline, builder: (column) => column);
@@ -8341,6 +9066,7 @@ class $$ProjectPhasesTableTableManager
                 Value<int> projectId = const Value.absent(),
                 Value<int> phaseNumber = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 Value<DateTime> deadline = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
               }) => ProjectPhasesCompanion(
@@ -8348,6 +9074,7 @@ class $$ProjectPhasesTableTableManager
                 projectId: projectId,
                 phaseNumber: phaseNumber,
                 title: title,
+                description: description,
                 deadline: deadline,
                 isCompleted: isCompleted,
               ),
@@ -8357,6 +9084,7 @@ class $$ProjectPhasesTableTableManager
                 required int projectId,
                 required int phaseNumber,
                 required String title,
+                Value<String?> description = const Value.absent(),
                 required DateTime deadline,
                 Value<bool> isCompleted = const Value.absent(),
               }) => ProjectPhasesCompanion.insert(
@@ -8364,6 +9092,7 @@ class $$ProjectPhasesTableTableManager
                 projectId: projectId,
                 phaseNumber: phaseNumber,
                 title: title,
+                description: description,
                 deadline: deadline,
                 isCompleted: isCompleted,
               ),
@@ -8752,6 +9481,8 @@ typedef $$ExamsTableCreateCompanionBuilder = ExamsCompanion Function({
   Value<int> id,
   required int courseId,
   required String examType,
+  Value<String?> title,
+  Value<String?> description,
   required DateTime examDate,
   required String classroom,
   Value<String?> seatNumber,
@@ -8762,6 +9493,8 @@ typedef $$ExamsTableUpdateCompanionBuilder = ExamsCompanion Function({
   Value<int> id,
   Value<int> courseId,
   Value<String> examType,
+  Value<String?> title,
+  Value<String?> description,
   Value<DateTime> examDate,
   Value<String> classroom,
   Value<String?> seatNumber,
@@ -8806,6 +9539,16 @@ class $$ExamsTableFilterComposer extends Composer<_$AppDatabase, $ExamsTable> {
 
   ColumnFilters<String> get examType => $composableBuilder(
     column: $table.examType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8878,6 +9621,16 @@ class $$ExamsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get examDate => $composableBuilder(
     column: $table.examDate,
     builder: (column) => ColumnOrderings(column),
@@ -8941,6 +9694,14 @@ class $$ExamsTableAnnotationComposer
 
   GeneratedColumn<String> get examType =>
       $composableBuilder(column: $table.examType, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime, int> get examDate =>
       $composableBuilder(column: $table.examDate, builder: (column) => column);
@@ -9016,6 +9777,8 @@ class $$ExamsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> courseId = const Value.absent(),
                 Value<String> examType = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 Value<DateTime> examDate = const Value.absent(),
                 Value<String> classroom = const Value.absent(),
                 Value<String?> seatNumber = const Value.absent(),
@@ -9025,6 +9788,8 @@ class $$ExamsTableTableManager
                 id: id,
                 courseId: courseId,
                 examType: examType,
+                title: title,
+                description: description,
                 examDate: examDate,
                 classroom: classroom,
                 seatNumber: seatNumber,
@@ -9036,6 +9801,8 @@ class $$ExamsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int courseId,
                 required String examType,
+                Value<String?> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 required DateTime examDate,
                 required String classroom,
                 Value<String?> seatNumber = const Value.absent(),
@@ -9045,6 +9812,8 @@ class $$ExamsTableTableManager
                 id: id,
                 courseId: courseId,
                 examType: examType,
+                title: title,
+                description: description,
                 examDate: examDate,
                 classroom: classroom,
                 seatNumber: seatNumber,
@@ -9774,6 +10543,360 @@ typedef $$NotificationLogTableProcessedTableManager =
       LoggedNotification,
       PrefetchHooks Function()
     >;
+typedef $$DeadlineExtensionsTableCreateCompanionBuilder =
+    DeadlineExtensionsCompanion Function({
+      Value<int> id,
+      required int assignmentId,
+      required DateTime previousDeadline,
+      required DateTime newDeadline,
+      Value<String?> reason,
+      required DateTime createdAt,
+    });
+typedef $$DeadlineExtensionsTableUpdateCompanionBuilder =
+    DeadlineExtensionsCompanion Function({
+      Value<int> id,
+      Value<int> assignmentId,
+      Value<DateTime> previousDeadline,
+      Value<DateTime> newDeadline,
+      Value<String?> reason,
+      Value<DateTime> createdAt,
+    });
+
+final class $$DeadlineExtensionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DeadlineExtensionsTable,
+          DeadlineExtension
+        > {
+  $$DeadlineExtensionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AssignmentsTable _assignmentIdTable(_$AppDatabase db) => db
+      .assignments
+      .createAlias('deadline_extensions__assignment_id__assignments__id');
+
+  $$AssignmentsTableProcessedTableManager get assignmentId {
+    final $_column = $_itemColumn<int>('assignment_id')!;
+
+    final manager = $$AssignmentsTableTableManager(
+      $_db,
+      $_db.assignments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assignmentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DeadlineExtensionsTableFilterComposer
+    extends Composer<_$AppDatabase, $DeadlineExtensionsTable> {
+  $$DeadlineExtensionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int>
+  get previousDeadline => $composableBuilder(
+    column: $table.previousDeadline,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get newDeadline =>
+      $composableBuilder(
+        column: $table.newDeadline,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
+      $composableBuilder(
+        column: $table.createdAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$AssignmentsTableFilterComposer get assignmentId {
+    final $$AssignmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assignmentId,
+      referencedTable: $db.assignments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssignmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.assignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeadlineExtensionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeadlineExtensionsTable> {
+  $$DeadlineExtensionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousDeadline => $composableBuilder(
+    column: $table.previousDeadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newDeadline => $composableBuilder(
+    column: $table.newDeadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssignmentsTableOrderingComposer get assignmentId {
+    final $$AssignmentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assignmentId,
+      referencedTable: $db.assignments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssignmentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeadlineExtensionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeadlineExtensionsTable> {
+  $$DeadlineExtensionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get previousDeadline =>
+      $composableBuilder(
+        column: $table.previousDeadline,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get newDeadline =>
+      $composableBuilder(
+        column: $table.newDeadline,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AssignmentsTableAnnotationComposer get assignmentId {
+    final $$AssignmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assignmentId,
+      referencedTable: $db.assignments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssignmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeadlineExtensionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeadlineExtensionsTable,
+          DeadlineExtension,
+          $$DeadlineExtensionsTableFilterComposer,
+          $$DeadlineExtensionsTableOrderingComposer,
+          $$DeadlineExtensionsTableAnnotationComposer,
+          $$DeadlineExtensionsTableCreateCompanionBuilder,
+          $$DeadlineExtensionsTableUpdateCompanionBuilder,
+          (DeadlineExtension, $$DeadlineExtensionsTableReferences),
+          DeadlineExtension,
+          PrefetchHooks Function({bool assignmentId})
+        > {
+  $$DeadlineExtensionsTableTableManager(
+    _$AppDatabase db,
+    $DeadlineExtensionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeadlineExtensionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeadlineExtensionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeadlineExtensionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> assignmentId = const Value.absent(),
+                Value<DateTime> previousDeadline = const Value.absent(),
+                Value<DateTime> newDeadline = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DeadlineExtensionsCompanion(
+                id: id,
+                assignmentId: assignmentId,
+                previousDeadline: previousDeadline,
+                newDeadline: newDeadline,
+                reason: reason,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int assignmentId,
+                required DateTime previousDeadline,
+                required DateTime newDeadline,
+                Value<String?> reason = const Value.absent(),
+                required DateTime createdAt,
+              }) => DeadlineExtensionsCompanion.insert(
+                id: id,
+                assignmentId: assignmentId,
+                previousDeadline: previousDeadline,
+                newDeadline: newDeadline,
+                reason: reason,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeadlineExtensionsTable, DeadlineExtension>(
+                    table,
+                  ),
+                  $$DeadlineExtensionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assignmentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assignmentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.assignmentId,
+                        referencedTable: $$DeadlineExtensionsTableReferences
+                            ._assignmentIdTable(db),
+                        referencedColumn: $$DeadlineExtensionsTableReferences
+                            ._assignmentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeadlineExtensionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeadlineExtensionsTable,
+      DeadlineExtension,
+      $$DeadlineExtensionsTableFilterComposer,
+      $$DeadlineExtensionsTableOrderingComposer,
+      $$DeadlineExtensionsTableAnnotationComposer,
+      $$DeadlineExtensionsTableCreateCompanionBuilder,
+      $$DeadlineExtensionsTableUpdateCompanionBuilder,
+      (DeadlineExtension, $$DeadlineExtensionsTableReferences),
+      DeadlineExtension,
+      PrefetchHooks Function({bool assignmentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9802,4 +10925,6 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$NotificationLogTableTableManager get notificationLog =>
       $$NotificationLogTableTableManager(_db, _db.notificationLog);
+  $$DeadlineExtensionsTableTableManager get deadlineExtensions =>
+      $$DeadlineExtensionsTableTableManager(_db, _db.deadlineExtensions);
 }

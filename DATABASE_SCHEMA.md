@@ -166,6 +166,32 @@ University and personal events.
 
 ---
 
+### 2.11 Additions made by the app (schema versions 2–4)
+The tables above are schema version 1. Later versions add the following, with migrations that keep existing data.
+
+| Version | Change | Why |
+|---|---|---|
+| 2 | `app_settings` table (`key` TEXT PRIMARY KEY, `value` TEXT) | Theme, language, profile, reminder and app-lock settings |
+| 3 | `notification_log` table | Scheduled and recent notifications |
+| 4 | `exams.title` TEXT NULL, `exams.description` TEXT NULL | Product Overview §3.4.3: exams have a title and notes |
+| 4 | `project_phases.description` TEXT NULL | Product Overview §3.4.2: each phase has a description |
+| 4 | `deadline_extensions` table (below) | Product Overview §9.2: the history of extensions must be kept |
+
+**`deadline_extensions`**, one row per extension of an assignment, oldest first. `assignments.extended_deadline` and `extension_reason` still hold the latest one.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Unique identifier |
+| `assignment_id` | INTEGER | NOT NULL REFERENCES assignments(id) ON DELETE CASCADE | Extended assignment |
+| `previous_deadline` | INTEGER | NOT NULL | Deadline in force before this extension |
+| `new_deadline` | INTEGER | NOT NULL | The new deadline |
+| `reason` | TEXT | NULL | Optional explanation |
+| `created_at` | INTEGER | NOT NULL | When the extension was recorded |
+
+Upgrading to version 4 copies each assignment's existing extension into this table as its first entry.
+
+In the JSON backup (§3), each assignment also carries an `"extensions"` list, exams carry `"title"` and `"description"`, and phases carry `"description"`. Older backups without these still restore.
+
 ## 3. Data Export & Backup Format (JSON)
 
 When the user taps **"پشتیبان‌گیری (Export JSON)"**, the app serializes the database into a clean, human-readable JSON payload:

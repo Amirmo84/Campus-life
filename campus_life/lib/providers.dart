@@ -338,6 +338,11 @@ final checklistProvider = StreamProvider.family<List<ChecklistItem>, int>(
       ref.watch(databaseProvider).watchChecklist(assignmentId),
 );
 
+final extensionsProvider = StreamProvider.family<List<DeadlineExtension>, int>(
+  (ref, assignmentId) =>
+      ref.watch(databaseProvider).watchExtensions(assignmentId),
+);
+
 final courseProjectsProvider = StreamProvider.family<List<ProjectView>, int>(
   (ref, courseId) => ref.watch(databaseProvider).watchProjects(courseId),
 );

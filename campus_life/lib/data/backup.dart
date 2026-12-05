@@ -76,6 +76,12 @@ abstract final class Backup {
     final events = await (db.select(
       db.events,
     )..orderBy([(e) => OrderingTerm.asc(e.eventDate)])).get();
+    final extensions =
+        await (db.select(db.deadlineExtensions)..orderBy([
+              (e) => OrderingTerm.asc(e.createdAt),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+            .get();
     final settings = await db.getAllSettings();
 
     Map<String, Object?> course(Course c) => {
@@ -111,12 +117,23 @@ abstract final class Backup {
               for (final i in checklist.where((i) => i.assignmentId == a.id))
                 {'title': i.title, 'isDone': i.isDone},
             ],
+            'extensions': [
+              for (final x in extensions.where((x) => x.assignmentId == a.id))
+                {
+                  'previousDeadline': ms(x.previousDeadline),
+                  'newDeadline': ms(x.newDeadline),
+                  'reason': x.reason,
+                  'createdAt': ms(x.createdAt),
+                },
+            ],
           },
       ],
       'exams': [
         for (final e in exams.where((e) => e.courseId == c.id))
           {
             'examType': e.examType,
+            'title': e.title,
+            'description': e.description,
             'examDate': ms(e.examDate),
             'classroom': e.classroom,
             'seatNumber': e.seatNumber,
@@ -135,6 +152,7 @@ abstract final class Backup {
                 {
                   'phaseNumber': ph.phaseNumber,
                   'title': ph.title,
+                  'description': ph.description,
                   'deadline': ms(ph.deadline),
                   'isCompleted': ph.isCompleted,
                   'tasks': [
@@ -224,6 +242,7 @@ abstract final class Backup {
       db.transaction(() async {
         // Children first, so this works even without foreign-key cascades.
         for (final table in <TableInfo>[
+          db.deadlineExtensions,
           db.projectTasks,
           db.projectPhases,
           db.projects,
@@ -265,6 +284,11 @@ abstract final class Backup {
                         sortOrder: Value(i),
                       ),
                     );
+              }
+              for (final x in a.extensions) {
+                await db
+                    .into(db.deadlineExtensions)
+                    .insert(x.copyWith(assignmentId: Value(assignmentId)));
               }
             }
             for (final e in c.exams) {
@@ -384,6 +408,8 @@ class BackupCourse {
           ExamsCompanion.insert(
             courseId: 0,
             examType: e.string('examType'),
+            title: Value(e.optString('title')),
+            description: Value(e.optString('description')),
             examDate: e.date('examDate'),
             classroom: e.optString('classroom') ?? '',
             seatNumber: Value(e.optString('seatNumber')),
@@ -418,9 +444,42 @@ class BackupAssignment {
             title: i.string('title'),
             isDone: Value(i.optBool('isDone') ?? false),
           ),
-      ];
+      ],
+      extensions = _extensions(r);
+
   final AssignmentsCompanion row;
   final List<ChecklistItemsCompanion> checklist;
+  final List<DeadlineExtensionsCompanion> extensions;
+
+  /// The extension history. Backups from before schema v4 only have the
+  /// latest extension: it becomes the one history entry, as in the
+  /// database migration.
+  static List<DeadlineExtensionsCompanion> _extensions(_Reader r) {
+    final list = r.optList('extensions');
+    if (list.isNotEmpty) {
+      return [
+        for (final x in list)
+          DeadlineExtensionsCompanion.insert(
+            assignmentId: 0,
+            previousDeadline: x.date('previousDeadline'),
+            newDeadline: x.date('newDeadline'),
+            reason: Value(x.optString('reason')),
+            createdAt: x.optDate('createdAt') ?? x.date('newDeadline'),
+          ),
+      ];
+    }
+    final extended = r.optDate('extendedDeadline');
+    if (extended == null) return const [];
+    return [
+      DeadlineExtensionsCompanion.insert(
+        assignmentId: 0,
+        previousDeadline: r.date('originalDeadline'),
+        newDeadline: extended,
+        reason: Value(r.optString('extensionReason')),
+        createdAt: r.optDate('createdAt') ?? extended,
+      ),
+    ];
+  }
 }
 
 class BackupProject {
@@ -442,6 +501,7 @@ class BackupPhase {
         projectId: 0,
         phaseNumber: r.int_('phaseNumber'),
         title: r.string('title'),
+        description: Value(r.optString('description')),
         deadline: r.date('deadline'),
         isCompleted: Value(r.optBool('isCompleted') ?? false),
       ),

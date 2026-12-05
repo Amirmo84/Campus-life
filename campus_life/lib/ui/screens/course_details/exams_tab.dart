@@ -140,7 +140,10 @@ class _ExamCardState extends ConsumerState<_ExamCard> {
                         ExamFormSheet(courseId: e.courseId, initial: e),
                       );
                     } else if (v == 'delete' &&
-                        await confirmDelete(context, s.examType(e.examType))) {
+                        await confirmDelete(
+                          context,
+                          s.examLabel(e.examType, e.title),
+                        )) {
                       await db.deleteExam(e.id);
                     }
                   },
@@ -152,6 +155,17 @@ class _ExamCardState extends ConsumerState<_ExamCard> {
               ],
             ),
             const SizedBox(height: Space.s8),
+            if (e.title != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s4),
+                child: Text(
+                  e.title!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
             _IconLine(
               Icons.event_rounded,
               '${Dates.fullDate(e.examDate, fa)} • '
@@ -179,6 +193,10 @@ class _ExamCardState extends ConsumerState<_ExamCard> {
                     ),
                 ],
               ),
+            ],
+            if (e.description != null) ...[
+              const SizedBox(height: Space.s8),
+              Text(e.description!),
             ],
             const SizedBox(height: Space.s12),
             Text(
@@ -253,12 +271,18 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
   );
   late final _seat = TextEditingController(text: widget.initial?.seatNumber);
   late final _topics = TextEditingController(text: widget.initial?.topics);
+  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _description = TextEditingController(
+    text: widget.initial?.description,
+  );
 
   @override
   void dispose() {
     _classroom.dispose();
     _seat.dispose();
     _topics.dispose();
+    _title.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -275,6 +299,8 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
           classroom: _classroom.text.trim(),
           seatNumber: Value(nullIfBlank(_seat.text)),
           topics: Value(nullIfBlank(_topics.text)),
+          title: Value(nullIfBlank(_title.text)),
+          description: Value(nullIfBlank(_description.text)),
         ),
       );
     } else {
@@ -285,6 +311,8 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
           classroom: _classroom.text.trim(),
           seatNumber: Value(nullIfBlank(_seat.text)),
           topics: Value(nullIfBlank(_topics.text)),
+          title: Value(nullIfBlank(_title.text)),
+          description: Value(nullIfBlank(_description.text)),
         ),
       );
     }
@@ -308,6 +336,14 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
           ],
           selected: {_type},
           onSelectionChanged: (v) => setState(() => _type = v.first),
+        ),
+        TextFormField(
+          controller: _title,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: '${s.examTitleLabel} (${s.optional})',
+            hintText: s.examTitleHint,
+          ),
         ),
         DateTimeField(
           label: s.examDate,
@@ -340,6 +376,14 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
           decoration: InputDecoration(
             labelText: '${s.topics} (${s.optional})',
             hintText: s.topicsHint,
+          ),
+        ),
+        TextFormField(
+          controller: _description,
+          minLines: 1,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: '${s.description} (${s.optional})',
           ),
         ),
       ],

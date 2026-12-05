@@ -245,7 +245,7 @@ class _DashboardBody extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${s.examType(e.exam.examType)} ${e.course.title}',
+                      '${s.examLabel(e.exam.examType, e.exam.title)} ${e.course.title}',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: Space.s4),

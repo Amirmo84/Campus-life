@@ -159,6 +159,7 @@ class _AssignmentCardState extends ConsumerState<AssignmentCard> {
                   fontSize: 12,
                 ),
               ),
+            _ExtensionHistoryLink(assignment: a),
           ] else
             Text(
               '${s.deadline}: ${Dates.dayMonthTime(a.originalDeadline, fa)}',
@@ -211,7 +212,11 @@ class _AssignmentCardState extends ConsumerState<AssignmentCard> {
 
           // Actions
           const SizedBox(height: Space.s12),
-          Row(
+          // Wraps onto two lines with large text instead of overflowing.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: Space.s8,
+            runSpacing: Space.s8,
             children: [
               if (!a.isCompleted)
                 OutlinedButton.icon(
@@ -222,7 +227,6 @@ class _AssignmentCardState extends ConsumerState<AssignmentCard> {
                   icon: const Icon(Icons.update_rounded, size: 18),
                   label: Text(s.extendDeadline),
                 ),
-              const Spacer(),
               FilledButton.tonalIcon(
                 onPressed: () =>
                     db.setAssignmentCompleted(a.id, !a.isCompleted),
@@ -400,12 +404,13 @@ class ExtendDeadlineSheet extends ConsumerStatefulWidget {
 }
 
 class _ExtendDeadlineSheetState extends ConsumerState<ExtendDeadlineSheet> {
-  late final _reason = TextEditingController(
-    text: widget.assignment.extensionReason,
-  );
+  // Every save adds a new extension to the history, so start from the
+  // deadline in force now, with an empty reason.
+  final _reason = TextEditingController();
   late DateTime _newDeadline =
-      widget.assignment.extendedDeadline ??
-      widget.assignment.originalDeadline.add(const Duration(days: 3));
+      (widget.assignment.extendedDeadline ??
+              widget.assignment.originalDeadline)
+          .add(const Duration(days: 3));
   String? _error;
 
   @override
@@ -470,6 +475,129 @@ class _ExtendDeadlineSheetState extends ConsumerState<ExtendDeadlineSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Extension history (n)": every extension of an assignment, oldest first
+/// (Product Overview §9.2).
+class _ExtensionHistoryLink extends ConsumerWidget {
+  const _ExtensionHistoryLink({required this.assignment});
+  final Assignment assignment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = S.of(context);
+    final history =
+        ref.watch(extensionsProvider(assignment.id)).value ?? const [];
+    if (history.isEmpty) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          foregroundColor: context.appColors.extendedFg,
+        ),
+        onPressed: () => showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          isScrollControlled: true,
+          builder: (_) =>
+              ExtensionHistorySheet(assignment: assignment, history: history),
+        ),
+        icon: const Icon(Icons.history_rounded, size: 18),
+        label: Text(Dates.digits(s.extensionHistory(history.length), s.isFa)),
+      ),
+    );
+  }
+}
+
+class ExtensionHistorySheet extends StatelessWidget {
+  const ExtensionHistorySheet({
+    super.key,
+    required this.assignment,
+    required this.history,
+  });
+  final Assignment assignment;
+  final List<DeadlineExtension> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final fa = s.isFa;
+    final theme = Theme.of(context);
+    final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+    final colors = context.appColors;
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.5,
+      maxChildSize: 0.9,
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(Space.s24, 0, Space.s24, Space.s24),
+        children: [
+          Text(
+            s.extensionHistoryTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(assignment.title, style: muted),
+          const SizedBox(height: Space.s12),
+          Text(
+            s.officialDeadline(
+              Dates.dayMonthTime(assignment.originalDeadline, fa),
+            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          for (final (i, e) in history.indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.s12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 14,
+                    backgroundColor: colors.extendedBg,
+                    foregroundColor: colors.extendedFg,
+                    child: Text(
+                      Dates.digits(i + 1, fa),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.extensionFromTo(
+                            Dates.dayMonthTime(e.previousDeadline, fa),
+                            Dates.dayMonthTime(e.newDeadline, fa),
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: colors.extendedFg,
+                          ),
+                        ),
+                        Text(e.reason ?? s.noReasonGiven),
+                        Text(
+                          s.recordedOn(Dates.dayMonthYear(e.createdAt, fa)),
+                          style: muted.copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
