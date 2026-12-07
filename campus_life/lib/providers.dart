@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -217,6 +218,23 @@ final profileProvider = Provider<AsyncValue<StudentProfile>>(
   (ref) => ref.watch(settingsProvider).whenData(StudentProfile.fromSettings),
 );
 
+/// The profile photo (a small JPEG, kept base64 in app_settings so backups
+/// include it). Decoded only when it changes, so the image doesn't reload.
+final profilePhotoProvider = Provider<Uint8List?>((ref) {
+  final text = ref.watch(
+    settingsProvider.select((s) => s.value?[SettingKeys.photo]),
+  );
+  if (text == null) return null;
+  try {
+    return base64Decode(text);
+  } on FormatException {
+    return null;
+  }
+});
+
+/// Profile photos are small: the avatar is at most ~90 px.
+const profilePhotoMaxSide = 512;
+
 // ───────────────────────── Notifications ─────────────────────────
 
 /// The real plugin is installed in `main`; tests and tools get a no-op.
@@ -322,9 +340,9 @@ final backupFilesProvider = Provider<BackupFiles>(
   (_) => const PlatformBackupFiles(),
 );
 
-/// Picking event posters; tests replace it with a fake.
-final posterPickerProvider = Provider<PosterPicker>(
-  (_) => const PlatformPosterPicker(),
+/// Picking event posters and the profile photo; tests replace it with a fake.
+final photoPickerProvider = Provider<PhotoPicker>(
+  (_) => const PlatformPhotoPicker(),
 );
 
 /// An event's poster image, or null.

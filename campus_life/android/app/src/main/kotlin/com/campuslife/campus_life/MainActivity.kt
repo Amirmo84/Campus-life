@@ -12,10 +12,12 @@ import io.flutter.plugin.common.MethodChannel
 /// Backup files (Data management screen): the system "save as" and "open"
 /// dialogs of the Storage Access Framework, so the user can pick Downloads,
 /// Drive, etc. and the app needs no storage permission. "pickImage" uses the
-/// same picker for event posters, returning a scaled-down JPEG.
+/// same picker for event posters and the profile photo, returning a
+/// scaled-down JPEG.
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
     private var pendingContent: String? = null
+    private var pendingMaxSide = DEFAULT_MAX_SIDE
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -52,6 +54,8 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "pickImage" -> {
                         pending = result
+                        pendingMaxSide =
+                            call.argument<Int>("maxSide") ?: DEFAULT_MAX_SIDE
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
                             type = "image/*"
@@ -90,7 +94,7 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     runOnUiThread { result.success(true) }
                 } else if (requestCode == REQUEST_IMAGE) {
-                    val jpeg = scaledJpeg(uri)
+                    val jpeg = scaledJpeg(uri, pendingMaxSide)
                     runOnUiThread {
                         if (jpeg == null) {
                             result.error("decode", "Not an image", null)
@@ -110,16 +114,16 @@ class MainActivity : FlutterFragmentActivity() {
         }.start()
     }
 
-    /// Decodes the picked image at most [MAX_SIDE] px on its longer side and
+    /// Decodes the picked image at most [maxSide] px on its longer side and
     /// re-encodes it as JPEG, so a 12 MP photo becomes a few hundred KB.
-    private fun scaledJpeg(uri: Uri): ByteArray? {
+    private fun scaledJpeg(uri: Uri, maxSide: Int): ByteArray? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         contentResolver.openInputStream(uri)!!.use {
             BitmapFactory.decodeStream(it, null, bounds)
         }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) {
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) {
             sample *= 2
         }
         val decoded = contentResolver.openInputStream(uri)!!.use {
@@ -127,7 +131,7 @@ class MainActivity : FlutterFragmentActivity() {
                 inSampleSize = sample
             })
         } ?: return null
-        val scale = MAX_SIDE.toFloat() / maxOf(decoded.width, decoded.height)
+        val scale = maxSide.toFloat() / maxOf(decoded.width, decoded.height)
         val bitmap = if (scale < 1f) {
             Bitmap.createScaledBitmap(
                 decoded,
@@ -144,7 +148,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     companion object {
-        private const val MAX_SIDE = 1600
+        private const val DEFAULT_MAX_SIDE = 1600
         private const val CHANNEL = "campuslife/backup_files"
         private const val REQUEST_SAVE = 4101
         private const val REQUEST_OPEN = 4102

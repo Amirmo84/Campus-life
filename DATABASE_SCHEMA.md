@@ -171,7 +171,7 @@ The tables above are schema version 1. Later versions add the following, with mi
 
 | Version | Change | Why |
 |---|---|---|
-| 2 | `app_settings` table (`key` TEXT PRIMARY KEY, `value` TEXT) | Theme, language, profile, reminder and app-lock settings |
+| 2 | `app_settings` table (`key` TEXT PRIMARY KEY, `value` TEXT) | Theme, language, profile (including the photo as a base64 JPEG of at most 512 px, `profile.photo`), reminder and app-lock settings |
 | 3 | `notification_log` table | Scheduled and recent notifications |
 | 4 | `exams.title` TEXT NULL, `exams.description` TEXT NULL | Product Overview §3.4.3: exams have a title and notes |
 | 4 | `project_phases.description` TEXT NULL | Product Overview §3.4.2: each phase has a description |

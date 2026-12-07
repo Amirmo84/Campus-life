@@ -30,16 +30,17 @@ class PlatformBackupFiles implements BackupFiles {
   Future<String?> open() => _channel.invokeMethod<String>('open');
 }
 
-/// Picking an event poster from the phone's images (the same system picker;
-/// see MainActivity.kt). Returns a scaled-down JPEG, or null on cancel.
-abstract class PosterPicker {
-  Future<Uint8List?> pick();
+/// Picking an image from the phone (event posters, the profile photo) with
+/// the same system picker; see MainActivity.kt. Returns a JPEG at most
+/// [maxSide] px on its longer side, or null on cancel.
+abstract class PhotoPicker {
+  Future<Uint8List?> pick({int maxSide = 1600});
 }
 
-class PlatformPosterPicker implements PosterPicker {
-  const PlatformPosterPicker();
+class PlatformPhotoPicker implements PhotoPicker {
+  const PlatformPhotoPicker();
 
   @override
-  Future<Uint8List?> pick() =>
-      PlatformBackupFiles._channel.invokeMethod<Uint8List>('pickImage');
+  Future<Uint8List?> pick({int maxSide = 1600}) => PlatformBackupFiles._channel
+      .invokeMethod<Uint8List>('pickImage', {'maxSide': maxSide});
 }

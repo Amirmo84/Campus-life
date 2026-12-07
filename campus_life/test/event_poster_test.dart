@@ -33,13 +33,13 @@ EventsCompanion seminar({String? description}) => EventsCompanion.insert(
   description: Value(description),
 );
 
-class _FakePicker implements PosterPicker {
+class _FakePicker implements PhotoPicker {
   _FakePicker(this.result);
   Object? result; // Uint8List, null (cancel) or an exception
   int calls = 0;
 
   @override
-  Future<Uint8List?> pick() async {
+  Future<Uint8List?> pick({int maxSide = 1600}) async {
     calls++;
     if (result is Exception) throw result! as Exception;
     return result as Uint8List?;
@@ -157,7 +157,7 @@ void main() {
         ProviderScope(
           overrides: [
             databaseProvider.overrideWithValue(db),
-            posterPickerProvider.overrideWithValue(picker),
+            photoPickerProvider.overrideWithValue(picker),
           ],
           child: MaterialApp(
             theme: AppTheme.light(),

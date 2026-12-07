@@ -1,9 +1,14 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/dates.dart';
+import '../../data/database.dart' show SettingKeys;
 import '../../providers.dart';
 import '../../services/app_lock.dart';
 import '../widgets/forms.dart';
@@ -58,6 +63,7 @@ class ProfileScreen extends ConsumerWidget {
           _ProfileCard(
             profile: profile,
             gpa: semester?.gpa,
+            photo: ref.watch(profilePhotoProvider),
             onEdit: () =>
                 showFormSheet(context, ProfileFormSheet(initial: profile)),
           ),
@@ -200,10 +206,12 @@ class _ProfileCard extends StatelessWidget {
   const _ProfileCard({
     required this.profile,
     required this.gpa,
+    required this.photo,
     required this.onEdit,
   });
   final StudentProfile profile;
   final double? gpa;
+  final Uint8List? photo;
   final VoidCallback onEdit;
 
   @override
@@ -226,20 +234,7 @@ class _ProfileCard extends StatelessWidget {
           padding: const EdgeInsets.all(Space.s16),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: scheme.primaryContainer,
-                foregroundColor: scheme.onPrimaryContainer,
-                child: profile.initials.isEmpty
-                    ? const Icon(Icons.person_rounded, size: 32)
-                    : Text(
-                        profile.initials,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-              ),
+              ProfileAvatar(profile: profile, photo: photo, radius: 30),
               const SizedBox(width: Space.s16),
               Expanded(
                 child: profile.isEmpty
@@ -316,25 +311,83 @@ class _ProfileFormSheetState extends ConsumerState<ProfileFormSheet> {
     super.dispose();
   }
 
+  /// The photo as edited in this form; until then the saved one is shown.
+  bool _photoEdited = false;
+  Uint8List? _photo;
+
+  StudentProfile get _profile => StudentProfile(
+    name: nullIfBlank(_name.text),
+    studentNumber: nullIfBlank(_number.text),
+    major: nullIfBlank(_major.text),
+    faculty: nullIfBlank(_faculty.text),
+  );
+
   Future<void> _save() async {
-    final profile = StudentProfile(
-      name: nullIfBlank(_name.text),
-      studentNumber: nullIfBlank(_number.text),
-      major: nullIfBlank(_major.text),
-      faculty: nullIfBlank(_faculty.text),
-    );
-    await ref.read(databaseProvider).setSettings(profile.toSettings());
+    await ref.read(databaseProvider).setSettings({
+      ..._profile.toSettings(),
+      if (_photoEdited)
+        SettingKeys.photo: _photo == null ? null : base64Encode(_photo!),
+    });
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _pickPhoto() async {
+    final s = S.of(context);
+    try {
+      final image = await ref
+          .read(photoPickerProvider)
+          .pick(maxSide: profilePhotoMaxSide);
+      if (image == null || !mounted) return;
+      setState(() {
+        _photoEdited = true;
+        _photo = image;
+      });
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.posterError)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final photo = _photoEdited ? _photo : ref.watch(profilePhotoProvider);
     return FormSheet(
       title: s.editProfile,
       submitLabel: s.save,
       onSubmit: _save,
       children: [
+        Column(
+          children: [
+            ListenableBuilder(
+              listenable: _name,
+              builder: (_, _) =>
+                  ProfileAvatar(profile: _profile, photo: photo, radius: 44),
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                TextButton.icon(
+                  onPressed: _pickPhoto,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(photo == null ? s.addPhoto : s.changePhoto),
+                ),
+                if (photo != null)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: scheme.error),
+                    onPressed: () => setState(() {
+                      _photoEdited = true;
+                      _photo = null;
+                    }),
+                    icon: const Icon(Icons.no_photography_outlined),
+                    label: Text(s.removePhoto),
+                  ),
+              ],
+            ),
+          ],
+        ),
         TextField(
           controller: _name,
           autofocus: widget.initial.isEmpty,
@@ -461,6 +514,50 @@ class _SecurityCard extends ConsumerWidget {
                 : null,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The student's photo, or their initials, or a person icon.
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({
+    super.key,
+    required this.profile,
+    required this.photo,
+    required this.radius,
+  });
+  final StudentProfile profile;
+  final Uint8List? photo;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Semantics(
+      image: photo != null,
+      label: photo != null ? S.of(context).profilePhoto : null,
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
+        foregroundImage: photo == null
+            ? null
+            : ResizeImage(
+                MemoryImage(photo!),
+                width: (radius * 2 * dpr).round(),
+                policy: ResizeImagePolicy.fit,
+              ),
+        child: profile.initials.isEmpty
+            ? Icon(Icons.person_rounded, size: radius * 1.05)
+            : Text(
+                profile.initials,
+                style: TextStyle(
+                  fontSize: radius * 0.66,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
       ),
     );
   }

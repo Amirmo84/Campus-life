@@ -18,6 +18,7 @@ abstract final class SettingKeys {
   static const studentNumber = 'profile.student_number';
   static const major = 'profile.major';
   static const faculty = 'profile.faculty';
+  static const photo = 'profile.photo'; // base64 JPEG
 }
 
 class DataStats {

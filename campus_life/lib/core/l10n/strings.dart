@@ -244,6 +244,10 @@ class S {
   String get addPoster => _t('افزودن پوستر', 'Add poster');
   String get changePoster => _t('تغییر', 'Change');
   String get removePoster => _t('حذف پوستر', 'Remove poster');
+  String get addPhoto => _t('افزودن عکس', 'Add photo');
+  String get changePhoto => _t('تغییر عکس', 'Change photo');
+  String get removePhoto => _t('حذف عکس', 'Remove photo');
+  String get profilePhoto => _t('عکس پروفایل', 'Profile photo');
   String get posterError =>
       _t('این فایل تصویر قابل خواندن نیست', "Couldn't read that image");
   String get reminder => _t('یادآور', 'Reminder');

@@ -109,7 +109,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   Future<void> _pickPoster() async {
     final s = S.of(context);
     try {
-      final image = await ref.read(posterPickerProvider).pick();
+      final image = await ref.read(photoPickerProvider).pick();
       if (image == null || !mounted) return;
       setState(() {
         _posterEdited = true;
