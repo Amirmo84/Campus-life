@@ -117,11 +117,15 @@ void main() {
       () async {
         await seed(db);
         final json = jsonDecode(
-          await Backup.exportJson(db, now: DateTime.utc(2026, 12)),
+          await Backup.exportJson(
+            db,
+            now: DateTime.utc(2026, 12, 1, 9, 5, 7, 573, 934),
+          ),
         ) as Map<String, Object?>;
         expect(json['app'], 'CampusLife');
         expect(json['version'], '1.0.0');
-        expect(json['exportedAt'], '2026-12-01T00:00:00.000Z');
+        // Whole seconds, like the spec's example.
+        expect(json['exportedAt'], '2026-12-01T09:05:07Z');
 
         final semesters = json['semesters'] as List;
         expect(semesters, hasLength(2));

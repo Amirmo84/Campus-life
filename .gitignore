@@ -36,3 +36,4 @@ key.properties
 *.keystore
 *.jks
 .env
+campuslife-backup-*.json

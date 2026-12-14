@@ -173,7 +173,8 @@ abstract final class Backup {
       'app': app,
       'version': version,
       'schemaVersion': db.schemaVersion,
-      'exportedAt': (now ?? DateTime.now()).toUtc().toIso8601String(),
+      // Whole seconds, as in DATABASE_SCHEMA.md §3: "2026-11-09T12:02:28Z".
+      'exportedAt': _isoSeconds(now ?? DateTime.now()),
       'semesters': [
         for (final s in allSemesters)
           {
@@ -220,6 +221,11 @@ abstract final class Backup {
       const JsonEncoder.withIndent('  ').convert(await export(db, now: now));
 
   static int? _ms(DateTime? d) => d?.millisecondsSinceEpoch;
+
+  static String _isoSeconds(DateTime t) {
+    final iso = t.toUtc().toIso8601String(); // …:28.573934Z
+    return '${iso.substring(0, 19)}Z';
+  }
 
   // ───────────────────────── Import ─────────────────────────
 
