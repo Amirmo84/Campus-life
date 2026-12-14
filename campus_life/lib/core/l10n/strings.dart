@@ -88,6 +88,9 @@ class S {
   String get delete => _t('حذف', 'Delete');
   String get add => _t('افزودن', 'Add');
   String get pickDate => _t('انتخاب تاریخ', 'Pick date');
+  String get pickTime => _t('انتخاب زمان', 'Pick time');
+  String get hourLabel => _t('ساعت', 'Hour');
+  String get minuteLabel => _t('دقیقه', 'Minute');
   String get optional => _t('اختیاری', 'Optional');
   String deleteConfirm(String name) => _t(
     '«$name» حذف شود؟ این کار قابل بازگشت نیست.',

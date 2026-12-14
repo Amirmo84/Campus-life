@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/strings.dart';
@@ -273,13 +274,257 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
   }
 }
 
-/// 24-hour time picker (the app shows times as "HH:mm" everywhere).
+/// The app's 24-hour time picker: hour and minute wheels in the same style
+/// as [AppDatePickerDialog]. Replaces Material's clock, whose two-ring
+/// 24-hour dial is cramped and easy to mis-tap. Returns null if cancelled.
 Future<TimeOfDay?> showAppTimePicker(BuildContext context, TimeOfDay initial) =>
-    showTimePicker(
+    showDialog<TimeOfDay>(
       context: context,
-      initialTime: initial,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
+      builder: (_) => AppTimePickerDialog(initial: initial),
+    );
+
+class AppTimePickerDialog extends StatefulWidget {
+  const AppTimePickerDialog({super.key, required this.initial});
+  final TimeOfDay initial;
+
+  @override
+  State<AppTimePickerDialog> createState() => _AppTimePickerDialogState();
+}
+
+class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
+  late int _hour = widget.initial.hour;
+  late int _minute = widget.initial.minute;
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final fa = s.isFa;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Dialog(
+      clipBehavior: Clip.antiAlias,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header: the chosen time.
+            Container(
+              color: scheme.primaryContainer,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.pickTime,
+                    style: TextStyle(
+                      color: scheme.onPrimaryContainer,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: Space.s4),
+                  Text(
+                    Dates.digits('${_two(_hour)}:${_two(_minute)}', fa),
+                    // Times read hour-first, left to right, in both languages.
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _Wheel(
+                        label: s.hourLabel,
+                        count: 24,
+                        value: _hour,
+                        format: (n) => Dates.digits(_two(n), fa),
+                        onChanged: (h) => setState(() => _hour = h),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: Text(
+                        ':',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _Wheel(
+                        label: s.minuteLabel,
+                        count: 60,
+                        value: _minute,
+                        format: (n) => Dates.digits(_two(n), fa),
+                        onChanged: (m) => setState(() => _minute = m),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(s.cancel),
+                  ),
+                  const SizedBox(width: Space.s8),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      TimeOfDay(hour: _hour, minute: _minute),
+                    ),
+                    child: Text(s.ok),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+}
+
+/// A looping wheel of 0…[count]-1 with the selected row highlighted.
+/// Tapping a visible number scrolls to it.
+class _Wheel extends StatefulWidget {
+  const _Wheel({
+    required this.label,
+    required this.count,
+    required this.value,
+    required this.format,
+    required this.onChanged,
+  });
+  final String label;
+  final int count;
+  final int value;
+  final String Function(int) format;
+  final ValueChanged<int> onChanged;
+
+  @override
+  State<_Wheel> createState() => _WheelState();
+}
+
+class _WheelState extends State<_Wheel> {
+  static const _itemExtent = 44.0;
+  late final _controller = FixedExtentScrollController(
+    initialItem: widget.value,
+  );
+
+  int _wrap(int i) => i % widget.count; // Dart's % is never negative here
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: widget.label,
+      value: widget.format(widget.value),
+      child: Column(
+        children: [
+          Text(
+            widget.label,
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: Space.s4),
+          SizedBox(
+            height: _itemExtent * 5,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // The selection band behind the middle row.
+                Container(
+                  height: _itemExtent,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(Radii.md),
+                  ),
+                ),
+                // Fade the top and bottom rows out instead of cutting them.
+                ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black,
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    stops: [0, 0.25, 0.75, 1],
+                  ).createShader(rect),
+                  child: ListWheelScrollView.useDelegate(
+                    controller: _controller,
+                    itemExtent: _itemExtent,
+                    physics: const FixedExtentScrollPhysics(),
+                    perspective: 0.003,
+                    diameterRatio: 1.6,
+                    overAndUnderCenterOpacity: 0.45,
+                    onSelectedItemChanged: (i) {
+                      HapticFeedback.selectionClick();
+                      widget.onChanged(_wrap(i));
+                    },
+                    // No childCount: the wheel loops (23 → 00) both ways.
+                    childDelegate: ListWheelChildBuilderDelegate(
+                      builder: (context, i) {
+                        final n = _wrap(i);
+                        final selected = n == widget.value;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _controller.animateToItem(
+                            i,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                          ),
+                          child: Center(
+                            child: Text(
+                              widget.format(n),
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? scheme.onPrimaryContainer
+                                    : scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
