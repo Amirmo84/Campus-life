@@ -115,7 +115,10 @@ List<SearchResult> search(String query, SearchSource src, S s) {
       kind: SearchKind.course,
       title: c.title,
       otherFields: [c.code, c.instructor, c.defaultRoom],
-      subtitle: '${c.code} • ${c.instructor}',
+      subtitle: [
+        for (final p in [c.code, c.instructor])
+          if (p.isNotEmpty) p,
+      ].join(' • '),
       target: ReminderTarget.course(c.id, CourseTab.overview),
     );
   }

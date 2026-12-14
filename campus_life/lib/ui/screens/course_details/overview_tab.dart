@@ -46,12 +46,14 @@ class OverviewTab extends ConsumerWidget {
             padding: const EdgeInsets.all(Space.s16),
             child: Column(
               children: [
-                _InfoRow(Icons.tag_rounded, s.courseCode, course.code),
-                _InfoRow(
-                  Icons.person_outline_rounded,
-                  s.instructor,
-                  course.instructor,
-                ),
+                if (course.code.isNotEmpty)
+                  _InfoRow(Icons.tag_rounded, s.courseCode, course.code),
+                if (course.instructor.isNotEmpty)
+                  _InfoRow(
+                    Icons.person_outline_rounded,
+                    s.instructor,
+                    course.instructor,
+                  ),
                 _InfoRow(
                   Icons.school_outlined,
                   s.creditsLabel,

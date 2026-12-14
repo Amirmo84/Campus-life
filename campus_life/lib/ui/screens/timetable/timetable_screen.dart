@@ -408,7 +408,10 @@ class _SessionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: Space.s4),
                   Text(
-                    '${session.classroom} • ${course.instructor}',
+                    [
+                      for (final p in [session.classroom, course.instructor])
+                        if (p.isNotEmpty) p,
+                    ].join(' • '),
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   if (ongoing || clash) ...[

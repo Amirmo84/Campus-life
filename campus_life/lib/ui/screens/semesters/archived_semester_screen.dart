@@ -146,8 +146,11 @@ class ArchivedSemesterScreen extends ConsumerWidget {
                   accent: colorFromHex(c.colorHex),
                   onTap: () => CourseDetailsScreen.open(context, c.id),
                   child: Text(
-                    '${c.title} • ${c.code} • '
-                    '${Dates.digits(s.credits(c.credits), fa)}',
+                    [
+                      c.title,
+                      if (c.code.isNotEmpty) c.code,
+                      Dates.digits(s.credits(c.credits), fa),
+                    ].join(' • '),
                   ),
                 ),
               ),

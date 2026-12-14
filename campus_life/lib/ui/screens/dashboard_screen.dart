@@ -198,7 +198,13 @@ class _DashboardBody extends ConsumerWidget {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            '${x.session.classroom} • ${x.course.instructor}',
+                            [
+                              for (final p in [
+                                x.session.classroom,
+                                x.course.instructor,
+                              ])
+                                if (p.isNotEmpty) p,
+                            ].join(' • '),
                             style: TextStyle(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

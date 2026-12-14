@@ -196,14 +196,16 @@ class _ResultCard extends ConsumerWidget {
                       result.title,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Dates.digits(result.subtitle, s.isFa),
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 12,
+                    if (result.subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        Dates.digits(result.subtitle, s.isFa),
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

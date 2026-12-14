@@ -71,8 +71,11 @@ class CoursesScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: Space.s4),
                             Text(
-                              '${c.code} • ${c.instructor} • '
-                              '${Dates.digits(s.credits(c.credits), s.isFa)}',
+                              [
+                                for (final p in [c.code, c.instructor])
+                                  if (p.isNotEmpty) p,
+                                Dates.digits(s.credits(c.credits), s.isFa),
+                              ].join(' • '),
                               style: TextStyle(color: muted),
                             ),
                             if (active > 0) ...[

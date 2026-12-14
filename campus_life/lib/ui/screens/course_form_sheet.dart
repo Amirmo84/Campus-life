@@ -92,8 +92,9 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet> {
             Expanded(
               child: TextFormField(
                 controller: _code,
-                validator: req,
-                decoration: InputDecoration(labelText: s.courseCode),
+                decoration: InputDecoration(
+                  labelText: '${s.courseCode} (${s.optional})',
+                ),
               ),
             ),
             const SizedBox(width: Space.s8),
@@ -112,8 +113,9 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet> {
               flex: 2,
               child: TextFormField(
                 controller: _instructor,
-                validator: req,
-                decoration: InputDecoration(labelText: s.instructor),
+                decoration: InputDecoration(
+                  labelText: '${s.instructor} (${s.optional})',
+                ),
               ),
             ),
             const SizedBox(width: Space.s8),

@@ -53,14 +53,18 @@ class CourseDetailsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(course.title, overflow: TextOverflow.ellipsis),
-              Text(
-                '${course.code} • ${course.instructor}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: scheme.onSurfaceVariant,
+              if (course.code.isNotEmpty || course.instructor.isNotEmpty)
+                Text(
+                  [
+                    for (final p in [course.code, course.instructor])
+                      if (p.isNotEmpty) p,
+                  ].join(' • '),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
             ],
           ),
           actions: [
