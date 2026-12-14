@@ -166,7 +166,13 @@ List<AgendaItem> agendaForDay(
         kind: AgendaKind.exam,
         time: x.exam.examDate,
         title: x.course.title,
-        subtitle: [?x.exam.title, x.exam.classroom].join(' • '),
+        subtitle: switch ([
+          ?x.exam.title,
+          if (x.exam.classroom.isNotEmpty) x.exam.classroom,
+        ].join(' • ')) {
+          '' => null, // no empty line in the day list
+          final text => text,
+        },
         course: x.course,
         refId: x.exam.id,
       ),

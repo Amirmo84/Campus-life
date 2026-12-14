@@ -3,6 +3,8 @@ import 'package:campus_life/data/database.dart';
 import 'package:campus_life/domain/search.dart';
 import 'package:campus_life/core/l10n/strings.dart';
 import 'package:campus_life/providers.dart';
+import 'package:campus_life/domain/reminders.dart' show CourseTab;
+import 'package:campus_life/ui/screens/course_details/course_details_screen.dart';
 import 'package:campus_life/ui/screens/courses_screen.dart';
 import 'package:campus_life/ui/screens/timetable/session_form_sheet.dart';
 import 'package:drift/native.dart';
@@ -177,6 +179,66 @@ void main() {
       S.forLanguage('en'),
     ).firstWhere((r) => r.kind == SearchKind.classSession);
     expect(r.subtitle, 'Sat • 08:00');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an exam can be saved without a location', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final courseId = (await tester.runAsync(() async {
+      final semester = await db.startNewSemester(
+        title: 'Fall',
+        start: DateTime(2026, 9, 1),
+        end: DateTime(2027, 1, 20),
+      );
+      return db.addCourse(
+        CoursesCompanion.insert(
+          semesterId: semester,
+          title: 'Algorithms',
+          code: '',
+          instructor: '',
+          colorHex: '#2563EB',
+          createdAt: DateTime(2026, 9, 1),
+        ),
+      );
+    }))!;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('fa'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: CourseDetailsScreen(
+            courseId: courseId,
+            initialTab: CourseTab.exams,
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Add exam'));
+    await settle(tester);
+    expect(find.text('Location (Optional)'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title (Optional)'),
+      'Quiz 2',
+    );
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    final exam = (await tester.runAsync(
+      () => db.select(db.exams).getSingle(),
+    ))!;
+    expect(exam.classroom, '');
+    // The card has no empty location line.
+    expect(find.text('Quiz 2'), findsOneWidget);
+    expect(find.byIcon(Icons.place_outlined), findsNothing);
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

@@ -171,14 +171,15 @@ class _ExamCardState extends ConsumerState<_ExamCard> {
               '${Dates.fullDate(e.examDate, fa)} • '
               '${Dates.time(e.examDate, fa)}',
             ),
-            _IconLine(
-              Icons.place_outlined,
-              [
-                e.classroom,
-                if (e.seatNumber != null)
-                  s.seat(Dates.digits(e.seatNumber!, fa)),
-              ].join(' • '),
-            ),
+            if (e.classroom.isNotEmpty || e.seatNumber != null)
+              _IconLine(
+                Icons.place_outlined,
+                [
+                  if (e.classroom.isNotEmpty) e.classroom,
+                  if (e.seatNumber != null)
+                    s.seat(Dates.digits(e.seatNumber!, fa)),
+                ].join(' • '),
+              ),
             if (topics.isNotEmpty) ...[
               const SizedBox(height: Space.s8),
               Wrap(
@@ -356,8 +357,9 @@ class _ExamFormSheetState extends ConsumerState<ExamFormSheet> {
               flex: 2,
               child: TextFormField(
                 controller: _classroom,
-                validator: (v) => requiredValidator(context, v),
-                decoration: InputDecoration(labelText: s.classroom),
+                decoration: InputDecoration(
+                  labelText: '${s.classroom} (${s.optional})',
+                ),
               ),
             ),
             const SizedBox(width: Space.s8),

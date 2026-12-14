@@ -297,7 +297,7 @@ void main() {
         'Quiz 2',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Location'),
+        find.widgetWithText(TextFormField, 'Location (Optional)'),
         'Hall A',
       );
       final desc = find.widgetWithText(TextFormField, 'Description (Optional)');

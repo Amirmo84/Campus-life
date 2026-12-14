@@ -272,9 +272,11 @@ List<PlannedReminder> planReminders(
           fireAt: fires[i],
           subjectAt: at,
           title: s.reminderExam(s.examLabel(x.exam.examType, x.exam.title)),
-          body:
-              '${x.course.title} • ${x.exam.classroom} • '
-              '${whenPhrase(s, at, fires[i])}',
+          body: [
+            x.course.title,
+            if (x.exam.classroom.isNotEmpty) x.exam.classroom,
+            whenPhrase(s, at, fires[i]),
+          ].join(' • '),
           target: ReminderTarget.course(x.course.id, CourseTab.exams),
         );
       }

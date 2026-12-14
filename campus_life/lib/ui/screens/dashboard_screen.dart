@@ -256,8 +256,14 @@ class _DashboardBody extends ConsumerWidget {
                     ),
                     const SizedBox(height: Space.s4),
                     Text(
-                      '${Dates.dayMonth(e.exam.examDate, fa)} • ${e.exam.classroom} • '
-                      '${Dates.digits(s.daysLeft(Dates.daysUntil(e.exam.examDate, now)), fa)}',
+                      [
+                        Dates.dayMonth(e.exam.examDate, fa),
+                        if (e.exam.classroom.isNotEmpty) e.exam.classroom,
+                        Dates.digits(
+                          s.daysLeft(Dates.daysUntil(e.exam.examDate, now)),
+                          fa,
+                        ),
+                      ].join(' • '),
                       style: TextStyle(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

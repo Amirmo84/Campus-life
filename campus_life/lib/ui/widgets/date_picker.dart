@@ -283,9 +283,18 @@ Future<TimeOfDay?> showAppTimePicker(BuildContext context, TimeOfDay initial) =>
       builder: (_) => AppTimePickerDialog(initial: initial),
     );
 
+/// Minutes offered by the time picker: classes, exams and events start on
+/// the quarter hour.
+const timePickerMinuteStep = 15;
+
 class AppTimePickerDialog extends StatefulWidget {
-  const AppTimePickerDialog({super.key, required this.initial});
+  const AppTimePickerDialog({
+    super.key,
+    required this.initial,
+    this.minuteStep = timePickerMinuteStep,
+  });
   final TimeOfDay initial;
+  final int minuteStep;
 
   @override
   State<AppTimePickerDialog> createState() => _AppTimePickerDialogState();
@@ -294,6 +303,13 @@ class AppTimePickerDialog extends StatefulWidget {
 class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
   late int _hour = widget.initial.hour;
   late int _minute = widget.initial.minute;
+
+  /// Every [AppTimePickerDialog.minuteStep] minutes, plus the starting
+  /// minute when it's off the step (a 23:59 deadline stays 23:59).
+  late final List<int> _minutes = {
+    for (var m = 0; m < 60; m += widget.minuteStep) m,
+    widget.initial.minute,
+  }.toList()..sort();
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -349,7 +365,7 @@ class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
                     Expanded(
                       child: _Wheel(
                         label: s.hourLabel,
-                        count: 24,
+                        values: List.generate(24, (h) => h),
                         value: _hour,
                         format: (n) => Dates.digits(_two(n), fa),
                         onChanged: (h) => setState(() => _hour = h),
@@ -367,7 +383,7 @@ class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
                     Expanded(
                       child: _Wheel(
                         label: s.minuteLabel,
-                        count: 60,
+                        values: _minutes,
                         value: _minute,
                         format: (n) => Dates.digits(_two(n), fa),
                         onChanged: (m) => setState(() => _minute = m),
@@ -404,18 +420,18 @@ class _AppTimePickerDialogState extends State<AppTimePickerDialog> {
   }
 }
 
-/// A looping wheel of 0…[count]-1 with the selected row highlighted.
-/// Tapping a visible number scrolls to it.
+/// A wheel of [values] with the selected row highlighted; long ones loop
+/// (23 → 00). Tapping a visible number scrolls to it.
 class _Wheel extends StatefulWidget {
   const _Wheel({
     required this.label,
-    required this.count,
+    required this.values,
     required this.value,
     required this.format,
     required this.onChanged,
   });
   final String label;
-  final int count;
+  final List<int> values;
   final int value;
   final String Function(int) format;
   final ValueChanged<int> onChanged;
@@ -427,10 +443,15 @@ class _Wheel extends StatefulWidget {
 class _WheelState extends State<_Wheel> {
   static const _itemExtent = 44.0;
   late final _controller = FixedExtentScrollController(
-    initialItem: widget.value,
+    initialItem: widget.values.indexOf(widget.value),
   );
 
-  int _wrap(int i) => i % widget.count; // Dart's % is never negative here
+  /// A short wheel (four quarter hours) would show a number twice if it
+  /// looped, so only long ones do.
+  bool get _loops => widget.values.length > 7;
+
+  int _valueAt(int i) =>
+      widget.values[i % widget.values.length]; // Dart's % is never negative
 
   @override
   void dispose() {
@@ -487,12 +508,13 @@ class _WheelState extends State<_Wheel> {
                     overAndUnderCenterOpacity: 0.45,
                     onSelectedItemChanged: (i) {
                       HapticFeedback.selectionClick();
-                      widget.onChanged(_wrap(i));
+                      widget.onChanged(_valueAt(i));
                     },
-                    // No childCount: the wheel loops (23 → 00) both ways.
+                    // Without a childCount the wheel loops (23 → 00).
                     childDelegate: ListWheelChildBuilderDelegate(
+                      childCount: _loops ? null : widget.values.length,
                       builder: (context, i) {
-                        final n = _wrap(i);
+                        final n = _valueAt(i);
                         final selected = n == widget.value;
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,

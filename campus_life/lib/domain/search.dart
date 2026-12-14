@@ -154,7 +154,10 @@ List<SearchResult> search(String query, SearchSource src, S s) {
       kind: SearchKind.exam,
       title: '${s.examLabel(x.exam.examType, x.exam.title)} ${x.course.title}',
       otherFields: [x.exam.topics, x.exam.classroom, x.exam.description],
-      subtitle: '${Dates.dayMonth(x.exam.examDate, fa)} • ${x.exam.classroom}',
+      subtitle: [
+        Dates.dayMonth(x.exam.examDate, fa),
+        if (x.exam.classroom.isNotEmpty) x.exam.classroom,
+      ].join(' • '),
       target: ReminderTarget.course(x.course.id, CourseTab.exams),
     );
   }
