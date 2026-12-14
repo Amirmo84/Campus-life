@@ -190,6 +190,10 @@ class S {
   String get editSession => _t('ویرایش جلسه', 'Edit session');
   String get course => _t('درس', 'Course');
   String get day => _t('روز', 'Day');
+  String get daysHint => _t(
+    'روزها (می‌توانید چند روز انتخاب کنید؛ ساعت برای همه یکسان است)',
+    'Days (pick one or more; the time is the same for all)',
+  );
   String get startTime => _t('شروع', 'Start');
   String get endTime => _t('پایان', 'End');
   String get repeatWeekly => _t('تکرار هفتگی', 'Repeats weekly');

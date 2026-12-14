@@ -163,9 +163,11 @@ List<SearchResult> search(String query, SearchSource src, S s) {
       kind: SearchKind.classSession,
       title: x.course.title,
       otherFields: [x.session.classroom, x.course.instructor],
-      subtitle:
-          '${Dates.weekdayName(x.session.dayOfWeek, fa)} • '
-          '${x.session.startTime} • ${x.session.classroom}',
+      subtitle: [
+        Dates.weekdayName(x.session.dayOfWeek, fa),
+        x.session.startTime,
+        if (x.session.classroom.isNotEmpty) x.session.classroom,
+      ].join(' • '),
       target: ReminderTarget.course(x.course.id, CourseTab.overview),
     );
   }

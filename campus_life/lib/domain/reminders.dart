@@ -316,7 +316,10 @@ List<PlannedReminder> planReminders(
           fireAt: item.time.subtract(const Duration(minutes: 15)),
           subjectAt: item.time,
           title: s.reminderClass,
-          body: '${x.course.title} • ${x.session.classroom}',
+          body: [
+            x.course.title,
+            if (x.session.classroom.isNotEmpty) x.session.classroom,
+          ].join(' • '),
           target: ReminderTarget.course(x.course.id, CourseTab.overview),
         );
       }

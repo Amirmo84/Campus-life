@@ -401,6 +401,15 @@ class AppDatabase extends _$AppDatabase {
   Future<int> addSession(TimetableSessionsCompanion entry) =>
       into(timetableSessions).insert(entry);
 
+  /// The same class on several days (e.g. Saturday and Monday, 8–10):
+  /// one session per day, all or none.
+  Future<void> addSessions(Iterable<TimetableSessionsCompanion> entries) =>
+      transaction(() async {
+        for (final e in entries) {
+          await into(timetableSessions).insert(e);
+        }
+      });
+
   Future<void> updateSession(TimetableSession session) =>
       update(timetableSessions).replace(session);
 

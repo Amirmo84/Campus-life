@@ -117,9 +117,10 @@ List<AgendaItem> agendaForDay(
             int.parse(p[1]),
           ),
           title: x.course.title,
-          subtitle:
-              '${x.session.startTime}–${x.session.endTime} • '
-              '${x.session.classroom}',
+          subtitle: [
+            '${x.session.startTime}–${x.session.endTime}',
+            if (x.session.classroom.isNotEmpty) x.session.classroom,
+          ].join(' • '),
           course: x.course,
           refId: x.session.id,
         ),

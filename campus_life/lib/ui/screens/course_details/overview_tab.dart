@@ -117,7 +117,9 @@ class OverviewTab extends ConsumerWidget {
                       color: colorFromHex(course.colorHex),
                     ),
                     title: Text(Dates.weekdayName(x.session.dayOfWeek, fa)),
-                    subtitle: Text(x.session.classroom),
+                    subtitle: x.session.classroom.isEmpty
+                        ? null
+                        : Text(x.session.classroom),
                     trailing: Text(
                       Dates.digits(
                         '${x.session.startTime} - ${x.session.endTime}',

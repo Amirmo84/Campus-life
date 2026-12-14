@@ -12,7 +12,8 @@ import '../../widgets/common.dart';
 import '../../widgets/date_picker.dart';
 import '../../widgets/forms.dart';
 
-/// Add a weekly session, or edit/delete [initial]. Warns live about clashes
+/// Add a weekly class on one or more days at the same time (one session per
+/// day), or edit/delete [initial] (a single day). Warns live about clashes
 /// with other sessions on the same day (saving is still allowed).
 class SessionFormSheet extends ConsumerStatefulWidget {
   const SessionFormSheet({super.key, this.initial, required this.initialDay});
@@ -26,7 +27,10 @@ class SessionFormSheet extends ConsumerStatefulWidget {
 class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
   final _form = GlobalKey<FormState>();
   late int? _courseId = widget.initial?.courseId;
-  late int _day = widget.initial?.dayOfWeek ?? widget.initialDay;
+
+  /// The chosen days. Adding allows several; editing exactly one.
+  late Set<int> _days = {widget.initial?.dayOfWeek ?? widget.initialDay};
+  bool get _adding => widget.initial == null;
   late int _start = toMinutes(widget.initial?.startTime ?? '08:00');
   late int _end = toMinutes(widget.initial?.endTime ?? '10:00');
   late final _classroom = TextEditingController(
@@ -64,21 +68,22 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
     final db = ref.read(databaseProvider);
     final initial = widget.initial;
     if (initial == null) {
-      await db.addSession(
-        TimetableSessionsCompanion.insert(
-          courseId: _courseId!,
-          dayOfWeek: _day,
-          startTime: fromMinutes(_start),
-          endTime: fromMinutes(_end),
-          classroom: _classroom.text.trim(),
-          repeatWeekly: const Value(true),
-        ),
-      );
+      await db.addSessions([
+        for (final day in _orderedDays)
+          TimetableSessionsCompanion.insert(
+            courseId: _courseId!,
+            dayOfWeek: day,
+            startTime: fromMinutes(_start),
+            endTime: fromMinutes(_end),
+            classroom: _classroom.text.trim(),
+            repeatWeekly: const Value(true),
+          ),
+      ]);
     } else {
       await db.updateSession(
         initial.copyWith(
           courseId: _courseId,
-          dayOfWeek: _day,
+          dayOfWeek: _days.single,
           startTime: fromMinutes(_start),
           endTime: fromMinutes(_end),
           classroom: _classroom.text.trim(),
@@ -87,6 +92,19 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
     }
     if (mounted) Navigator.pop(context);
   }
+
+  /// The chosen days, Saturday → Friday.
+  List<int> get _orderedDays => _days.toList()..sort();
+
+  void _toggleDay(int d) => setState(() {
+    if (!_adding) {
+      _days = {d};
+    } else if (_days.contains(d)) {
+      if (_days.length > 1) _days.remove(d); // keep at least one
+    } else {
+      _days.add(d);
+    }
+  });
 
   Future<void> _delete() async {
     final initial = widget.initial!;
@@ -115,18 +133,24 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
     }
 
     final validRange = _end > _start;
-    final draft = (
-      id: widget.initial?.id ?? -1,
-      day: _day,
-      start: fromMinutes(_start),
-      end: fromMinutes(_end),
-    );
     final clashes = validRange
         ? [
-            for (final x in sessions)
-              if (clashesWith(draft, [x.session.slot]).isNotEmpty) x,
+            for (final day in _orderedDays)
+              for (final x in sessions)
+                if (clashesWith(
+                  (
+                    id: widget.initial?.id ?? -1,
+                    day: day,
+                    start: fromMinutes(_start),
+                    end: fromMinutes(_end),
+                  ),
+                  [x.session.slot],
+                ).isNotEmpty)
+                  x,
           ]
         : const <SessionWithCourse>[];
+    // With several days, say which day each clash is on.
+    final namedDays = _days.length > 1;
 
     return FormSheet(
       formKey: _form,
@@ -167,7 +191,7 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
             }
           }),
         ),
-        Text(s.day),
+        Text(_adding ? s.daysHint : s.day),
         Wrap(
           spacing: Space.s4,
           runSpacing: Space.s4,
@@ -177,9 +201,9 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
             ))
               ChoiceChip(
                 label: Text(Dates.weekdayShort(d, fa)),
-                selected: _day == d,
-                showCheckmark: false,
-                onSelected: (_) => setState(() => _day = d),
+                selected: _days.contains(d),
+                showCheckmark: _adding,
+                onSelected: (_) => _toggleDay(d),
               ),
           ],
         ),
@@ -205,8 +229,9 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
         ),
         TextFormField(
           controller: _classroom,
-          validator: (v) => requiredValidator(context, v),
-          decoration: InputDecoration(labelText: s.classroom),
+          decoration: InputDecoration(
+            labelText: '${s.classroom} (${s.optional})',
+          ),
         ),
         if (clashes.isNotEmpty)
           Container(
@@ -226,13 +251,16 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
                     children: [
                       for (final x in clashes)
                         Text(
-                          s.clashWith(
-                            x.course.title,
-                            Dates.digits(
-                              '${x.session.startTime}-${x.session.endTime}',
-                              fa,
-                            ),
-                          ),
+                          (namedDays
+                                  ? '${Dates.weekdayShort(x.session.dayOfWeek, fa)}: '
+                                  : '') +
+                              s.clashWith(
+                                x.course.title,
+                                Dates.digits(
+                                  '${x.session.startTime}-${x.session.endTime}',
+                                  fa,
+                                ),
+                              ),
                           style: TextStyle(color: colors.overdueFg),
                         ),
                     ],

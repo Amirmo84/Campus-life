@@ -4,6 +4,7 @@ import 'package:campus_life/domain/search.dart';
 import 'package:campus_life/core/l10n/strings.dart';
 import 'package:campus_life/providers.dart';
 import 'package:campus_life/ui/screens/courses_screen.dart';
+import 'package:campus_life/ui/screens/timetable/session_form_sheet.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -104,5 +105,80 @@ void main() {
       S.forLanguage('en'),
     ).single;
     expect(r.subtitle, '');
+  });
+
+  testWidgets('a class can be saved without a room', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final session = (await tester.runAsync(() async {
+      final semester = await db.startNewSemester(
+        title: 'Fall',
+        start: DateTime(2026, 9, 1),
+        end: DateTime(2027, 1, 20),
+      );
+      final course = await db.addCourse(
+        CoursesCompanion.insert(
+          semesterId: semester,
+          title: 'Algorithms',
+          code: '',
+          instructor: '',
+          colorHex: '#2563EB',
+          createdAt: DateTime(2026, 9, 1),
+        ),
+      );
+      final id = await db.addSession(
+        TimetableSessionsCompanion.insert(
+          courseId: course,
+          dayOfWeek: 1,
+          startTime: '08:00',
+          endTime: '10:00',
+          classroom: 'Room 7',
+        ),
+      );
+      return (db.select(
+        db.timetableSessions,
+      )..where((t) => t.id.equals(id))).getSingle();
+    }))!;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('fa'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Scaffold(
+            body: SessionFormSheet(initial: session, initialDay: 1),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    final room = find.widgetWithText(TextFormField, 'Location (Optional)');
+    await tester.ensureVisible(room);
+    await tester.enterText(room, '');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    final saved = (await tester.runAsync(
+      () => db.select(db.timetableSessions).getSingle(),
+    ))!;
+    expect(saved.classroom, '');
+    expect(find.text('Required'), findsNothing);
+
+    // Search shows day and time only, with no trailing separator.
+    final course = (await tester.runAsync(
+      () => db.select(db.courses).getSingle(),
+    ))!;
+    final r = search(
+      'algorithms',
+      SearchSource(sessions: [(session: saved, course: course)]),
+      S.forLanguage('en'),
+    ).firstWhere((r) => r.kind == SearchKind.classSession);
+    expect(r.subtitle, 'Sat • 08:00');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }
