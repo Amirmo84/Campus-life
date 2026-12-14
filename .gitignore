@@ -37,3 +37,7 @@ key.properties
 *.jks
 .env
 campuslife-backup-*.json
+
+# Homework submission files
+LINK.txt
+hw2_video.mp4
