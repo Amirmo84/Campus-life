@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,7 +25,7 @@ class ProjectsTab extends ConsumerWidget {
         heroTag: 'add-project',
         onPressed: () =>
             showFormSheet(context, ProjectFormSheet(courseId: course.id)),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(CupertinoIcons.add),
         label: Text(s.addProject),
       ),
       body: list.isEmpty
@@ -33,7 +34,7 @@ class ProjectsTab extends ConsumerWidget {
                 padding: const EdgeInsets.all(Space.s16),
                 child: EmptyHint(
                   s.noProjects,
-                  icon: Icons.account_tree_outlined,
+                  icon: CupertinoIcons.square_stack_3d_down_right,
                 ),
               ),
             )
@@ -137,7 +138,7 @@ class _ProjectCard extends ConsumerWidget {
             child: TextButton.icon(
               onPressed: () =>
                   showFormSheet(context, PhaseFormSheet(projectId: p.id)),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(CupertinoIcons.add),
               label: Text(s.addPhase),
             ),
           ),
@@ -279,9 +280,9 @@ class _PhaseTileState extends ConsumerState<_PhaseTile> {
                 decoration: InputDecoration(
                   isDense: true,
                   hintText: s.addTask,
-                  prefixIcon: const Icon(Icons.add_rounded, size: 20),
+                  prefixIcon: const Icon(CupertinoIcons.add, size: 20),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.keyboard_return_rounded, size: 20),
+                    icon: const Icon(CupertinoIcons.return_icon, size: 20),
                     onPressed: _addTask,
                   ),
                 ),

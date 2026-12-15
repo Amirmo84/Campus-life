@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -190,7 +191,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(s.dataManagement),
             Text(
@@ -216,7 +217,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.shield_outlined, color: tealText),
+                Icon(CupertinoIcons.shield, color: tealText),
                 const SizedBox(width: Space.s12),
                 Expanded(
                   child: Column(
@@ -246,7 +247,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
               padding: const EdgeInsets.all(Space.s16),
               child: Row(
                 children: [
-                  Icon(Icons.storage_rounded, color: scheme.primary),
+                  Icon(CupertinoIcons.archivebox, color: scheme.primary),
                   const SizedBox(width: Space.s12),
                   Expanded(
                     child: Column(
@@ -281,7 +282,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: buttonSize),
               onPressed: _busy ? null : _export,
-              icon: const Icon(Icons.download_rounded),
+              icon: const Icon(CupertinoIcons.square_arrow_down),
               label: Text(s.downloadJson),
             ),
           ),
@@ -292,7 +293,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: buttonSize),
               onPressed: _busy ? null : _restore,
-              icon: const Icon(Icons.upload_file_rounded),
+              icon: const Icon(CupertinoIcons.square_arrow_up),
               label: Text(s.chooseJson),
             ),
           ),

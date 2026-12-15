@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,7 +39,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: SwitchListTile(
               secondary: Icon(
-                Icons.notifications_active_outlined,
+                CupertinoIcons.bell,
                 color: scheme.primary,
               ),
               title: Text(
@@ -99,7 +100,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: Icon(Icons.timer_outlined, color: scheme.primary),
+              leading: Icon(CupertinoIcons.timer, color: scheme.primary),
               title: Text(s.exactAlarms),
               subtitle: Text(s.exactAlarmsHint),
               trailing: permissions == null
@@ -132,7 +133,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   .read(reminderSyncProvider)
                   .sendTest(ref.read(localeProvider).languageCode);
             },
-            icon: const Icon(Icons.send_outlined),
+            icon: const Icon(CupertinoIcons.paperplane),
             label: Text(s.sendTestNotification),
           ),
           const SizedBox(height: Space.s16),

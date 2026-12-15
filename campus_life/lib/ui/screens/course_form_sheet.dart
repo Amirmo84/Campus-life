@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -146,7 +147,7 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet> {
                   radius: 16,
                   backgroundColor: colorFromHex(hex),
                   child: _color == hex
-                      ? const Icon(Icons.check, size: 18, color: Colors.white)
+                      ? const Icon(CupertinoIcons.checkmark, size: 18, color: Colors.white)
                       : null,
                 ),
               ),

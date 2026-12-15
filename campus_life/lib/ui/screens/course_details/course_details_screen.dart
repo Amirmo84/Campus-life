@@ -1,9 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/strings.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../providers.dart';
-import '../../widgets/common.dart';
 import '../../widgets/forms.dart';
 import '../course_form_sheet.dart';
 import 'assignments_tab.dart';
@@ -38,10 +39,10 @@ class CourseDetailsScreen extends ConsumerWidget {
     final course = ref.watch(courseProvider(courseId)).value;
     if (course == null) {
       // Loading, or the course was just deleted.
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: CupertinoActivityIndicator()));
     }
-    final accent = colorFromHex(course.colorHex);
     final scheme = Theme.of(context).colorScheme;
+    final c = context.appColors;
 
     return DefaultTabController(
       length: 4,
@@ -50,7 +51,7 @@ class CourseDetailsScreen extends ConsumerWidget {
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(course.title, overflow: TextOverflow.ellipsis),
               if (course.code.isNotEmpty || course.instructor.isNotEmpty)
@@ -69,6 +70,8 @@ class CourseDetailsScreen extends ConsumerWidget {
           ),
           actions: [
             PopupMenuButton<String>(
+              icon: const Icon(CupertinoIcons.ellipsis_circle),
+              position: PopupMenuPosition.under,
               onSelected: (v) async {
                 if (v == 'edit') {
                   await showFormSheet(
@@ -97,17 +100,29 @@ class CourseDetailsScreen extends ConsumerWidget {
               ],
             ),
           ],
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            indicatorColor: accent,
-            labelColor: accent,
-            tabs: [
-              Tab(text: s.tabOverview),
-              Tab(text: s.tabAssignments),
-              Tab(text: s.tabProjects),
-              Tab(text: s.tabExams),
-            ],
+          // A segmented control: the raised segment slides along a track.
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              height: 36,
+              margin: const EdgeInsets.fromLTRB(Space.s16, 2, Space.s16, 10),
+              padding: const EdgeInsets.all(2),
+              decoration: ShapeDecoration(
+                color: c.fill,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+              child: TabBar(
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                tabs: [
+                  Tab(text: s.tabOverview),
+                  Tab(text: s.tabAssignments),
+                  Tab(text: s.tabProjects),
+                  Tab(text: s.tabExams),
+                ],
+              ),
+            ),
           ),
         ),
         body: TabBarView(

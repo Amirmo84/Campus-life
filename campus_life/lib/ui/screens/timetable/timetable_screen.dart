@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/motion.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/month_grid.dart';
 import '../../../data/database.dart';
@@ -13,6 +15,7 @@ import '../../../providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/forms.dart';
 import 'session_form_sheet.dart';
+import '../../widgets/apple.dart';
 
 /// Weekly timetable (design SCR_04): day chips Saturday→Friday, the selected
 /// day's sessions in time order, and a "now" line on today's page.
@@ -83,7 +86,6 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final semester = ref.watch(activeSemesterProvider).value;
     final sessions = ref.watch(sessionsProvider).value ?? const [];
     final clashes = clashingIds([for (final x in sessions) x.session.slot]);
@@ -98,69 +100,63 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
       });
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(s.timetableTitle),
-            if (semester != null)
-              Text(
-                semester.title,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
-      ),
+    return LargeTitlePage(
+      title: s.timetableTitle,
       floatingActionButton: semester == null
           ? null
           : FloatingActionButton.extended(
               heroTag: 'add-session',
               onPressed: () =>
                   showFormSheet(context, SessionFormSheet(initialDay: _day)),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(CupertinoIcons.add),
               label: Text(s.addSession),
             ),
-      body: semester == null
+      slivers: [
+        if (semester != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 4),
+              child: Text(
+                semester.title,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.appColors.label2),
+              ),
+            ),
+          ),
+        if (semester != null)
+          SliverToBoxAdapter(
+            child: _DayChips(
+              selected: _day,
+              today: today,
+              order: order,
+              week: MonthGrid.weekOf(_now, firstDay),
+              busyDays: {for (final x in sessions) x.session.dayOfWeek},
+              onSelect: _selectDay,
+            ),
+          ),
+      ],
+      fillRemaining: semester == null
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(Space.s16),
-                child: EmptyHint(s.noSemesterYet, icon: Icons.info_outline),
+                child: EmptyHint(s.noSemesterYet, icon: CupertinoIcons.info),
               ),
             )
-          : Column(
+          : PageView(
+              controller: _pages,
+              onPageChanged: (i) {
+                if (!_animating) setState(() => _day = _order[i]);
+              },
               children: [
-                _DayChips(
-                  selected: _day,
-                  today: today,
-                  order: order,
-                  week: MonthGrid.weekOf(_now, firstDay),
-                  busyDays: {for (final x in sessions) x.session.dayOfWeek},
-                  onSelect: _selectDay,
-                ),
-                Expanded(
-                  child: PageView(
-                    controller: _pages,
-                    onPageChanged: (i) {
-                      if (!_animating) setState(() => _day = _order[i]);
-                    },
-                    children: [
-                      for (final day in order)
-                        _DayView(
-                          sessions: [
-                            for (final x in sessions)
-                              if (x.session.dayOfWeek == day) x,
-                          ],
-                          clashes: clashes,
-                          now: day == today ? _now : null,
-                        ),
+                for (final day in order)
+                  _DayView(
+                    sessions: [
+                      for (final x in sessions)
+                        if (x.session.dayOfWeek == day) x,
                     ],
+                    clashes: clashes,
+                    now: day == today ? _now : null,
                   ),
-                ),
               ],
             ),
     );
@@ -242,18 +238,12 @@ class _DayChip extends StatelessWidget {
         : scheme.onSurface;
     return Material(
       color: selected ? scheme.primary : scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        side: BorderSide(
-          color: selected
-              ? scheme.primary
-              : isToday
-              ? scheme.primary.withValues(alpha: 0.5)
-              : scheme.outlineVariant,
-        ),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(Radii.md + 2),
       ),
+      clipBehavior: Clip.antiAlias,
+      animationDuration: Motion.fast,
       child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.md),
         onTap: onTap,
         child: SizedBox(
           height: 64,
@@ -265,6 +255,7 @@ class _DayChip extends StatelessWidget {
                   name,
                   style: TextStyle(
                     fontSize: 11,
+                    fontWeight: FontWeight.w500,
                     color: selected
                         ? scheme.onPrimary.withValues(alpha: 0.85)
                         : scheme.onSurfaceVariant,
@@ -320,9 +311,7 @@ class _DayView extends StatelessWidget {
     if (sessions.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(Space.s16),
-        children: [
-          EmptyHint(s.noSessionsOnDay, icon: Icons.event_available_outlined),
-        ],
+        children: [EmptyHint(s.noSessionsOnDay, icon: CupertinoIcons.calendar)],
       );
     }
 
@@ -352,7 +341,12 @@ class _DayView extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(Space.s16, Space.s12, Space.s16, 96),
+      padding: EdgeInsets.fromLTRB(
+        Space.s16,
+        Space.s12,
+        Space.s16,
+        bottomClearance(context),
+      ),
       itemCount: children.length,
       separatorBuilder: (_, _) => const SizedBox(height: Space.s12),
       itemBuilder: (_, i) => children[i],
@@ -374,50 +368,67 @@ class _SessionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final fa = s.isFa;
-    final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
     final session = item.session;
     final course = item.course;
     final accent = colorFromHex(course.colorHex);
 
+    final text = Theme.of(context).textTheme;
     return Container(
       decoration: ongoing
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.lg),
-              border: Border.all(color: accent, width: 2),
+          ? ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(Radii.lg + 2),
+                side: BorderSide(color: accent, width: 2),
+              ),
             )
           : null,
+      padding: ongoing ? const EdgeInsets.all(2) : null,
       child: AccentCard(
         accent: accent,
         onTap: () => showFormSheet(
           context,
           SessionFormSheet(initial: session, initialDay: session.dayOfWeek),
         ),
+        // Times stacked at the leading edge, as in a calendar's day view.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
+            SizedBox(
+              width: 48,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    course.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
+                    Dates.digits(session.startTime, fa),
+                    style: text.titleSmall?.copyWith(color: accent),
                   ),
-                  const SizedBox(height: Space.s4),
+                  Text(
+                    Dates.digits(session.endTime, fa),
+                    style: text.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Space.s8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(course.title, style: text.titleMedium),
+                  const SizedBox(height: 2),
                   Text(
                     [
                       for (final p in [session.classroom, course.instructor])
                         if (p.isNotEmpty) p,
                     ].join(' • '),
-                    style: TextStyle(color: scheme.onSurfaceVariant),
+                    style: text.bodySmall,
                   ),
                   if (ongoing || clash) ...[
                     const SizedBox(height: Space.s8),
                     Wrap(
                       spacing: Space.s4,
+                      runSpacing: Space.s4,
                       children: [
                         if (ongoing)
                           _Badge(
@@ -430,19 +441,13 @@ class _SessionCard extends StatelessWidget {
                             s.clash,
                             fg: colors.overdueFg,
                             bg: colors.overdueBg,
-                            icon: Icons.warning_amber_rounded,
+                            icon: CupertinoIcons.exclamationmark_triangle_fill,
                           ),
                       ],
                     ),
                   ],
                 ],
               ),
-            ),
-            const SizedBox(width: Space.s12),
-            Text(
-              Dates.digits('${session.startTime} - ${session.endTime}', fa),
-              textDirection: TextDirection.ltr,
-              style: TextStyle(color: accent, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -462,10 +467,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(Radii.sm),
-      ),
+      decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

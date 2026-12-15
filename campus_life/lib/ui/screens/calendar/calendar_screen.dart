@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,7 @@ import '../../widgets/forms.dart';
 import '../course_details/course_details_screen.dart';
 import '../events/event_form_sheet.dart';
 import '../events/events_screen.dart';
+import '../../widgets/apple.dart';
 
 /// Academic calendar (design SCR_05): Jalali month/week grid with activity
 /// dots, filters, and the selected day's agenda.
@@ -55,7 +57,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final fa = s.isFa;
-    final scheme = Theme.of(context).colorScheme;
 
     final src = AgendaSource(
       semester: ref.watch(activeSemesterProvider).value,
@@ -76,95 +77,93 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final markers = markersFor(visibleDays, src, filter: _filter);
     final agenda = agendaForDay(_selected, src, filter: _filter);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(s.calendarTitle),
-            Text(
-              MonthGrid.of(_selected, jalali: fa).title,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+    return LargeTitlePage(
+      title: s.calendarTitle,
+      actions: [
+        CircleGlyphButton(
+          tooltip: s.today,
+          icon: CupertinoIcons.calendar_today,
+          onPressed: _goToday,
         ),
-        actions: [
-          IconButton(
-            tooltip: s.today,
-            icon: const Icon(Icons.today_rounded),
-            onPressed: _goToday,
-          ),
-          IconButton(
-            tooltip: s.events,
-            icon: const Icon(Icons.celebration_outlined),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const EventsScreen())),
-          ),
-        ],
-      ),
+        CircleGlyphButton(
+          tooltip: s.events,
+          icon: CupertinoIcons.sparkles,
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const EventsScreen())),
+        ),
+      ],
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-event',
         onPressed: () =>
             showFormSheet(context, EventFormSheet(initialDate: _selected)),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(CupertinoIcons.add),
         label: Text(s.addEvent),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.s16, Space.s8, Space.s16, 96),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Space.s8),
-              child: Column(
-                children: [
-                  _GridHeader(
-                    title: _weekMode ? _weekTitle(visibleDays, fa) : grid.title,
-                    weekMode: _weekMode,
-                    onPrev: () => _step(-1, grid),
-                    onNext: () => _step(1, grid),
-                    onModeChanged: (week) => setState(() {
-                      _weekMode = week;
-                      _focused = _selected;
-                    }),
-                  ),
-                  const SizedBox(height: Space.s4),
-                  _DayGrid(
-                    days: visibleDays,
-                    leadingBlanks: _weekMode ? 0 : grid.leadingBlanks(firstDay),
-                    firstDay: firstDay,
-                    labelOf: grid.dayLabel,
-                    selected: _selected,
-                    markers: markers,
-                    onSelect: _select,
-                  ),
-                ],
-              ),
-            ),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            Space.s16,
+            Space.s8,
+            Space.s16,
+            bottomClearance(context),
           ),
-          const SizedBox(height: Space.s12),
-          _Filters(
-            filter: _filter,
-            courses: courses,
-            onChanged: (f) => setState(() => _filter = f),
-          ),
-          SectionHeader(s.agendaFor(Dates.fullDate(_selected, fa))),
-          if (agenda.isEmpty)
-            EmptyHint(s.nothingOnDay, icon: Icons.event_available_outlined)
-          else
-            for (final item in agenda)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.s8),
-                child: _AgendaTile(
-                  item: item,
-                  onTap: () => _open(item, events),
+          sliver: SliverList.list(
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.s8),
+                  child: Column(
+                    children: [
+                      _GridHeader(
+                        title: _weekMode
+                            ? _weekTitle(visibleDays, fa)
+                            : grid.title,
+                        weekMode: _weekMode,
+                        onPrev: () => _step(-1, grid),
+                        onNext: () => _step(1, grid),
+                        onModeChanged: (week) => setState(() {
+                          _weekMode = week;
+                          _focused = _selected;
+                        }),
+                      ),
+                      const SizedBox(height: Space.s4),
+                      _DayGrid(
+                        days: visibleDays,
+                        leadingBlanks: _weekMode
+                            ? 0
+                            : grid.leadingBlanks(firstDay),
+                        firstDay: firstDay,
+                        labelOf: grid.dayLabel,
+                        selected: _selected,
+                        markers: markers,
+                        onSelect: _select,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-        ],
-      ),
+              const SizedBox(height: Space.s12),
+              _Filters(
+                filter: _filter,
+                courses: courses,
+                onChanged: (f) => setState(() => _filter = f),
+              ),
+              SectionHeader(s.agendaFor(Dates.fullDate(_selected, fa))),
+              if (agenda.isEmpty)
+                EmptyHint(s.nothingOnDay, icon: CupertinoIcons.calendar)
+              else
+                for (final item in agenda)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.s8),
+                    child: _AgendaTile(
+                      item: item,
+                      onTap: () => _open(item, events),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -432,7 +431,7 @@ class _Filters extends StatelessWidget {
                 PopupMenuItem(value: c.id, child: Text(c.title)),
             ],
             child: Chip(
-              avatar: const Icon(Icons.filter_list_rounded, size: 18),
+              avatar: const Icon(CupertinoIcons.line_horizontal_3_decrease, size: 18),
               label: Text(selectedCourse?.title ?? s.allCourses),
               deleteIcon: selectedCourse == null
                   ? null

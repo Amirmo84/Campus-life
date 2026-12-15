@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,14 +29,14 @@ class EventsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-event-list',
         onPressed: () => showFormSheet(context, const EventFormSheet()),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(CupertinoIcons.add),
         label: Text(s.addEvent),
       ),
       body: events.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(Space.s16),
-                child: EmptyHint(s.noEvents, icon: Icons.celebration_outlined),
+                child: EmptyHint(s.noEvents, icon: CupertinoIcons.sparkles),
               ),
             )
           : ListView(
@@ -79,7 +80,7 @@ class EventTile extends ConsumerWidget {
               CircleAvatar(
                 backgroundColor: scheme.primaryContainer,
                 foregroundColor: scheme.onPrimaryContainer,
-                child: Icon(eventCategories[event.category] ?? Icons.event),
+                child: Icon(eventCategories[event.category] ?? CupertinoIcons.calendar),
               ),
             const SizedBox(width: Space.s12),
             Expanded(
@@ -120,7 +121,7 @@ class EventTile extends ConsumerWidget {
             ),
             if (event.hasReminder)
               Icon(
-                Icons.notifications_active_outlined,
+                CupertinoIcons.bell,
                 size: 20,
                 color: scheme.primary,
               ),

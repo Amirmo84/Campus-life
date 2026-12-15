@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,7 +37,7 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(s.notificationsTitle),
             Text(
@@ -52,7 +53,7 @@ class NotificationsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: s.notificationSettings,
-            icon: const Icon(Icons.tune_rounded),
+            icon: const Icon(CupertinoIcons.slider_horizontal_3),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => const NotificationSettingsScreen(),
@@ -73,7 +74,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           SectionHeader(s.upcomingReminders),
           if (upcoming.isEmpty || !enabled)
-            EmptyHint(s.noReminders, icon: Icons.notifications_none_rounded)
+            EmptyHint(s.noReminders, icon: CupertinoIcons.bell)
           else
             for (final n in upcoming)
               _NotificationCard(entry: n, now: now, upcoming: true),
@@ -111,12 +112,12 @@ List<LoggedNotification> nextReminderPerItem(
   final scheme = Theme.of(context).colorScheme;
   final colors = context.appColors;
   return switch (kind) {
-    'assignment' => (Icons.assignment_outlined, colors.warning),
-    'phase' => (Icons.account_tree_outlined, scheme.secondary),
-    'exam' => (Icons.quiz_outlined, scheme.tertiary),
-    'event' => (Icons.celebration_outlined, scheme.primary),
-    'classSession' => (Icons.schedule_rounded, scheme.primary),
-    _ => (Icons.check_circle_outline_rounded, colors.success),
+    'assignment' => (CupertinoIcons.doc_text, colors.warning),
+    'phase' => (CupertinoIcons.square_stack_3d_down_right, scheme.secondary),
+    'exam' => (CupertinoIcons.question_square, scheme.tertiary),
+    'event' => (CupertinoIcons.sparkles, scheme.primary),
+    'classSession' => (CupertinoIcons.clock, scheme.primary),
+    _ => (CupertinoIcons.checkmark_circle, colors.success),
   };
 }
 
@@ -235,7 +236,7 @@ class _PermissionBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.notifications_off_outlined, color: colors.extendedFg),
+          Icon(CupertinoIcons.bell_slash, color: colors.extendedFg),
           const SizedBox(width: Space.s8),
           Expanded(
             child: Text(

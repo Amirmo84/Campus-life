@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -128,7 +129,7 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
         title: s.addSession,
         submitLabel: s.cancel,
         onSubmit: () => Navigator.pop(context),
-        children: [EmptyHint(s.addCourseFirst, icon: Icons.menu_book)],
+        children: [EmptyHint(s.addCourseFirst, icon: CupertinoIcons.book)],
       );
     }
 
@@ -243,7 +244,7 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.warning_amber_rounded, color: colors.overdueFg),
+                Icon(CupertinoIcons.exclamationmark_triangle, color: colors.overdueFg),
                 const SizedBox(width: Space.s8),
                 Expanded(
                   child: Column(
@@ -273,7 +274,7 @@ class _SessionFormSheetState extends ConsumerState<SessionFormSheet> {
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: scheme.error),
             onPressed: _delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(CupertinoIcons.trash),
             label: Text(s.delete),
           ),
       ],
@@ -303,7 +304,7 @@ class _TimeField extends StatelessWidget {
           labelText: label,
           errorText: error,
           errorMaxLines: 2,
-          suffixIcon: const Icon(Icons.schedule_rounded),
+          suffixIcon: const Icon(CupertinoIcons.clock),
         ),
         child: Text(Dates.digits(fromMinutes(minutes), S.of(context).isFa)),
       ),

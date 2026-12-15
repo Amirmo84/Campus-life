@@ -6,6 +6,7 @@ import '../data/database.dart';
 import '../domain/reminders.dart';
 import 'screens/course_details/course_details_screen.dart';
 import 'screens/events/event_form_sheet.dart';
+import 'widgets/apple.dart';
 
 /// Lets code outside the widget tree (notification taps) navigate.
 final appNavigatorKey = GlobalKey<NavigatorState>();
@@ -51,9 +52,5 @@ Future<void> openReminderTarget(String? payload, AppDatabase db) async {
   // The overlay's context sits below the Navigator, as a sheet needs.
   final context = navigator.overlay?.context;
   if (event == null || context == null || !context.mounted) return;
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => EventFormSheet(initial: event),
-  );
+  await showAppSheet<void>(context, (_) => EventFormSheet(initial: event));
 }

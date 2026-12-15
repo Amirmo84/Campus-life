@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,13 +12,13 @@ import '../../widgets/forms.dart';
 
 /// The categories allowed by DATABASE_SCHEMA.md §2.10, with their icons.
 const eventCategories = <String, IconData>{
-  'academic': Icons.school_outlined,
-  'workshop': Icons.build_outlined,
-  'seminar': Icons.record_voice_over_outlined,
-  'cultural': Icons.theater_comedy_outlined,
-  'sports': Icons.sports_soccer_outlined,
-  'personal': Icons.person_outline_rounded,
-  'other': Icons.event_outlined,
+  'academic': CupertinoIcons.book,
+  'workshop': CupertinoIcons.wrench,
+  'seminar': CupertinoIcons.mic,
+  'cultural': CupertinoIcons.music_note_2,
+  'sports': CupertinoIcons.sportscourt,
+  'personal': CupertinoIcons.person,
+  'other': CupertinoIcons.calendar,
 };
 
 /// Add an event (optionally pre-dated to [initialDate]), or edit/delete
@@ -194,7 +195,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
         if (poster == null)
           OutlinedButton.icon(
             onPressed: _pickPoster,
-            icon: const Icon(Icons.add_photo_alternate_outlined),
+            icon: const Icon(CupertinoIcons.photo_on_rectangle),
             label: Text(s.addPoster),
           )
         else
@@ -202,21 +203,21 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PosterImage(poster, height: 180),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
                 children: [
                   TextButton.icon(
                     onPressed: _pickPoster,
-                    icon: const Icon(Icons.photo_library_outlined),
+                    icon: const Icon(CupertinoIcons.photo_on_rectangle),
                     label: Text(s.changePoster),
                   ),
-                  const Spacer(),
                   TextButton.icon(
                     style: TextButton.styleFrom(foregroundColor: scheme.error),
                     onPressed: () => setState(() {
                       _posterEdited = true;
                       _poster = null;
                     }),
-                    icon: const Icon(Icons.hide_image_outlined),
+                    icon: const Icon(CupertinoIcons.eye_slash),
                     label: Text(s.removePoster),
                   ),
                 ],
@@ -234,7 +235,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: scheme.error),
             onPressed: _delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(CupertinoIcons.trash),
             label: Text(s.delete),
           ),
       ],
@@ -283,7 +284,7 @@ class PosterImage extends StatelessWidget {
             errorBuilder: (_, _, _) => SizedBox(
               height: height,
               width: width,
-              child: const Icon(Icons.broken_image_outlined),
+              child: const Icon(CupertinoIcons.photo),
             ),
           ),
         ),

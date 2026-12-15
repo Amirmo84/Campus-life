@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -201,9 +202,9 @@ class _LanguageThemePage extends ConsumerWidget {
         Row(
           children: [
             for (final (m, label, icon) in [
-              (ThemeMode.light, s.themeLight, Icons.light_mode_outlined),
-              (ThemeMode.dark, s.themeDark, Icons.dark_mode_outlined),
-              (ThemeMode.system, s.themeSystem, Icons.brightness_auto_outlined),
+              (ThemeMode.light, s.themeLight, CupertinoIcons.sun_max),
+              (ThemeMode.dark, s.themeDark, CupertinoIcons.moon),
+              (ThemeMode.system, s.themeSystem, CupertinoIcons.circle_lefthalf_fill),
             ]) ...[
               if (m != ThemeMode.light) const SizedBox(width: Space.s8),
               Expanded(
@@ -264,8 +265,8 @@ class _LanguageOption extends StatelessWidget {
             children: [
               Icon(
                 selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
+                    ? CupertinoIcons.largecircle_fill_circle
+                    : CupertinoIcons.circle,
                 color: selected ? scheme.primary : scheme.outline,
               ),
               const SizedBox(width: Space.s12),

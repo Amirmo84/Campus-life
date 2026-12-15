@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -468,7 +469,7 @@ class _PinEntryViewState extends State<PinEntryView>
             key(
               label: s.deleteDigit,
               onTap: _pin.isEmpty ? null : _delete,
-              child: Icon(Icons.backspace_outlined, size: 22, color: c.muted),
+              child: Icon(CupertinoIcons.delete_left, size: 22, color: c.muted),
             ),
           ]),
         ],

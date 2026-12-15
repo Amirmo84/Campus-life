@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,14 +28,14 @@ class ExamsTab extends ConsumerWidget {
         heroTag: 'add-exam',
         onPressed: () =>
             showFormSheet(context, ExamFormSheet(courseId: course.id)),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(CupertinoIcons.add),
         label: Text(s.addExam),
       ),
       body: list.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(Space.s16),
-                child: EmptyHint(s.noExams2, icon: Icons.quiz_outlined),
+                child: EmptyHint(s.noExams2, icon: CupertinoIcons.question_square),
               ),
             )
           : ListView.separated(
@@ -167,7 +168,7 @@ class _ExamCardState extends ConsumerState<_ExamCard> {
                 ),
               ),
             _IconLine(
-              Icons.event_rounded,
+              CupertinoIcons.calendar,
               '${Dates.fullDate(e.examDate, fa)} • '
               '${Dates.time(e.examDate, fa)}',
             ),

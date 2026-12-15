@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../core/utils/dates.dart';
 import '../../data/database.dart' show SettingKeys;
 import '../../providers.dart';
 import '../../services/app_lock.dart';
+import '../widgets/apple.dart';
 import '../widgets/forms.dart';
 import 'data_management_screen.dart';
 import 'lock/lock_screen.dart';
@@ -30,174 +32,166 @@ class ProfileScreen extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final profile = ref.watch(profileProvider).value ?? const StudentProfile();
     final semester = ref.watch(activeSemesterProvider).value;
+    final theme = Theme.of(context);
+    final c = context.appColors;
 
-    Widget sectionTitle(String text) => Padding(
-      padding: const EdgeInsets.only(top: Space.s24, bottom: Space.s8),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
+    Widget segmented(Widget control) => Padding(
+      padding: const EdgeInsets.all(Space.s12),
+      child: SizedBox(width: double.infinity, child: control),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(s.profileTitle),
-            Text(
-              s.profileSubtitle,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.s16, Space.s8, Space.s16, 32),
-        children: [
-          _ProfileCard(
-            profile: profile,
-            gpa: semester?.gpa,
-            photo: ref.watch(profilePhotoProvider),
-            onEdit: () =>
-                showFormSheet(context, ProfileFormSheet(initial: profile)),
+    return LargeTitlePage(
+      title: s.profileTitle,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            Space.s16,
+            Space.s8,
+            Space.s16,
+            bottomClearance(context, fab: false),
           ),
-
-          const SizedBox(height: Space.s12),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: Icon(
-                Icons.notifications_outlined,
-                color: scheme.primary,
-              ),
-              title: Text(s.notificationsTitle),
-              subtitle: Text(s.notificationSettings),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.s12),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: Icon(Icons.school_outlined, color: scheme.primary),
-              title: Text(s.semesters),
-              subtitle: Text(semester?.title ?? s.noActiveSemester),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SemestersScreen()),
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.s12),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: Icon(Icons.storage_rounded, color: scheme.primary),
-              title: Text(s.dataManagement),
-              subtitle: Text(s.backupAndRestore),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const DataManagementScreen()),
-              ),
-            ),
-          ),
-
-          sectionTitle(s.appearance),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode_outlined),
-                label: Text(s.themeLight),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode_outlined),
-                label: Text(s.themeDark),
-              ),
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto_outlined),
-                label: Text(s.themeSystem),
-              ),
-            ],
-            selected: {mode},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) =>
-                ref.read(themeModeProvider.notifier).set(v.first),
-          ),
-
-          sectionTitle(s.language),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'fa', label: Text('فارسی')),
-              ButtonSegment(value: 'en', label: Text('English')),
-            ],
-            selected: {locale.languageCode},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) =>
-                ref.read(localeProvider.notifier).set(Locale(v.first)),
-          ),
-
-          sectionTitle(s.weekStartTitle),
-          SegmentedButton<WeekStart>(
-            segments: [
-              for (final w in WeekStart.values)
-                ButtonSegment(
-                  value: w,
-                  label: Text(Dates.weekdayName(w.firstDay, s.isFa)),
-                ),
-            ],
-            selected: {ref.watch(weekStartProvider)},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) => saveWeekStart(ref, v.first),
-          ),
-
-          sectionTitle(s.securityTitle),
-          const _SecurityCard(),
-
-          const SizedBox(height: Space.s32),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          sliver: SliverList.list(
             children: [
-              Icon(Icons.lock_outline_rounded, size: 18, color: scheme.outline),
-              const SizedBox(width: Space.s8),
-              Expanded(
-                child: Text(
-                  s.storedLocally,
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 12,
+              _ProfileCard(
+                profile: profile,
+                gpa: semester?.gpa,
+                photo: ref.watch(profilePhotoProvider),
+                onEdit: () =>
+                    showFormSheet(context, ProfileFormSheet(initial: profile)),
+              ),
+
+              GroupedSection(
+                dividerIndent: 60,
+                children: [
+                  GroupedRow(
+                    icon: CupertinoIcons.bell_fill,
+                    iconColor: const Color(0xFFFF3B30),
+                    title: s.notificationsTitle,
+                    subtitle: s.notificationSettings,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const NotificationsScreen(),
+                      ),
+                    ),
                   ),
-                ),
+                  GroupedRow(
+                    icon: CupertinoIcons.book_fill,
+                    iconColor: scheme.primary,
+                    title: s.semesters,
+                    subtitle: semester?.title ?? s.noActiveSemester,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const SemestersScreen(),
+                      ),
+                    ),
+                  ),
+                  GroupedRow(
+                    icon: CupertinoIcons.archivebox_fill,
+                    iconColor: const Color(0xFF34C759),
+                    title: s.dataManagement,
+                    subtitle: s.backupAndRestore,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DataManagementScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              GroupedSection(
+                header: s.appearance,
+                children: [
+                  segmented(
+                    SegmentedButton<ThemeMode>(
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: const Icon(CupertinoIcons.sun_max),
+                          label: Text(s.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: const Icon(CupertinoIcons.moon),
+                          label: Text(s.themeDark),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: const Icon(CupertinoIcons.circle_lefthalf_fill),
+                          label: Text(s.themeSystem),
+                        ),
+                      ],
+                      selected: {mode},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (v) =>
+                          ref.read(themeModeProvider.notifier).set(v.first),
+                    ),
+                  ),
+                ],
+              ),
+
+              GroupedSection(
+                header: s.language,
+                children: [
+                  segmented(
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'fa', label: Text('فارسی')),
+                        ButtonSegment(value: 'en', label: Text('English')),
+                      ],
+                      selected: {locale.languageCode},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (v) => ref
+                          .read(localeProvider.notifier)
+                          .set(Locale(v.first)),
+                    ),
+                  ),
+                ],
+              ),
+
+              GroupedSection(
+                header: s.weekStartTitle,
+                children: [
+                  segmented(
+                    SegmentedButton<WeekStart>(
+                      segments: [
+                        for (final w in WeekStart.values)
+                          ButtonSegment(
+                            value: w,
+                            label: Text(Dates.weekdayName(w.firstDay, s.isFa)),
+                          ),
+                      ],
+                      selected: {ref.watch(weekStartProvider)},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (v) => saveWeekStart(ref, v.first),
+                    ),
+                  ),
+                ],
+              ),
+
+              GroupedSection(
+                header: s.securityTitle,
+                children: const [_SecurityRows()],
+              ),
+
+              const SizedBox(height: Space.s32),
+              Icon(CupertinoIcons.lock_shield, size: 22, color: c.label3),
+              const SizedBox(height: Space.s8),
+              Text(
+                s.storedLocally,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: Space.s4),
+              Text(
+                s.appVersion,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: c.label3),
               ),
             ],
           ),
-          const SizedBox(height: Space.s8),
-          Text(
-            s.appVersion,
-            style: TextStyle(color: scheme.outline, fontSize: 12),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -218,69 +212,67 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final fa = s.isFa;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = TextStyle(color: scheme.onSurfaceVariant);
+    final muted = Theme.of(context).textTheme.bodySmall;
 
     final details = [
       ?profile.major,
       if (gpa != null) s.gpaLine(Dates.digits(gpa!.toStringAsFixed(2), fa)),
     ].join(' • ');
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.all(Space.s16),
-          child: Row(
-            children: [
-              ProfileAvatar(profile: profile, photo: photo, radius: 30),
-              const SizedBox(width: Space.s16),
-              Expanded(
-                child: profile.isEmpty
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.addYourDetails,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(height: Space.s4),
-                          Text(s.addYourDetailsHint, style: muted),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            profile.name ?? '—',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 17,
-                            ),
-                          ),
-                          if (details.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(details, style: muted),
-                          ],
-                          if (profile.faculty != null)
-                            Text(profile.faculty!, style: muted),
-                          if (profile.studentNumber != null)
-                            Text(
-                              s.studentNumberLine(
-                                Dates.digits(profile.studentNumber!, fa),
-                              ),
-                              style: muted,
-                            ),
-                        ],
-                      ),
-              ),
-              Icon(Icons.edit_outlined, color: scheme.primary),
-            ],
+    final c = context.appColors;
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onEdit,
+      scale: 0.98,
+      child: Container(
+        padding: const EdgeInsets.all(Space.s16),
+        decoration: ShapeDecoration(
+          color: c.cell,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(Radii.lg),
           ),
+        ),
+        child: Row(
+          children: [
+            ProfileAvatar(profile: profile, photo: photo, radius: 32),
+            const SizedBox(width: Space.s16),
+            Expanded(
+              child: profile.isEmpty
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.addYourDetails, style: text.titleLarge),
+                        const SizedBox(height: 2),
+                        Text(s.addYourDetailsHint, style: muted),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          profile.name ?? '—',
+                          style: text.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (details.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(details, style: muted),
+                        ],
+                        if (profile.faculty != null)
+                          Text(profile.faculty!, style: muted),
+                        if (profile.studentNumber != null)
+                          Text(
+                            s.studentNumberLine(
+                              Dates.digits(profile.studentNumber!, fa),
+                            ),
+                            style: muted,
+                          ),
+                      ],
+                    ),
+            ),
+            Icon(CupertinoIcons.forward, size: 20, color: c.label3),
+          ],
         ),
       ),
     );
@@ -371,7 +363,7 @@ class _ProfileFormSheetState extends ConsumerState<ProfileFormSheet> {
               children: [
                 TextButton.icon(
                   onPressed: _pickPhoto,
-                  icon: const Icon(Icons.photo_camera_outlined),
+                  icon: const Icon(CupertinoIcons.camera),
                   label: Text(photo == null ? s.addPhoto : s.changePhoto),
                 ),
                 if (photo != null)
@@ -381,7 +373,7 @@ class _ProfileFormSheetState extends ConsumerState<ProfileFormSheet> {
                       _photoEdited = true;
                       _photo = null;
                     }),
-                    icon: const Icon(Icons.no_photography_outlined),
+                    icon: const Icon(CupertinoIcons.trash),
                     label: Text(s.removePhoto),
                   ),
               ],
@@ -416,8 +408,8 @@ class _ProfileFormSheetState extends ConsumerState<ProfileFormSheet> {
 }
 
 /// "Security & sign-in" (design SCR_06): PIN lock and fingerprint unlock.
-class _SecurityCard extends ConsumerWidget {
-  const _SecurityCard();
+class _SecurityRows extends ConsumerWidget {
+  const _SecurityRows();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -483,38 +475,42 @@ class _SecurityCard extends ConsumerWidget {
       biometricSubtitle = s.biometricHint;
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          SwitchListTile(
-            secondary: Icon(Icons.pin_outlined, color: scheme.primary),
-            title: Text(s.pinLock),
-            subtitle: Text(s.pinLockHint),
-            value: lock.enabled,
-            onChanged: togglePin,
+    Widget divider() => const Divider(indent: 60);
+    return Column(
+      children: [
+        SwitchListTile(
+          secondary: const IconBadge(
+            CupertinoIcons.lock_fill,
+            color: Color(0xFF8E8E93),
           ),
-          if (lock.enabled)
-            ListTile(
-              leading: Icon(Icons.password_rounded, color: scheme.primary),
-              title: Text(s.changePin),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-              onTap: changePin,
-            ),
-          SwitchListTile(
-            secondary: Icon(Icons.fingerprint, color: scheme.primary),
-            title: Text(s.biometricLock),
-            subtitle: Text(biometricSubtitle),
-            value: lock.biometricEnabled,
-            onChanged: lock.enabled && biometricAvailable
-                ? toggleBiometric
-                : null,
+          title: Text(s.pinLock),
+          subtitle: Text(s.pinLockHint),
+          value: lock.enabled,
+          onChanged: togglePin,
+        ),
+        if (lock.enabled) ...[
+          divider(),
+          GroupedRow(
+            icon: CupertinoIcons.number,
+            iconColor: scheme.primary,
+            title: s.changePin,
+            onTap: changePin,
           ),
         ],
-      ),
+        divider(),
+        SwitchListTile(
+          secondary: const IconBadge(
+            Icons.fingerprint,
+            color: Color(0xFFFF2D55),
+          ),
+          title: Text(s.biometricLock),
+          subtitle: Text(biometricSubtitle),
+          value: lock.biometricEnabled,
+          onChanged: lock.enabled && biometricAvailable
+              ? toggleBiometric
+              : null,
+        ),
+      ],
     );
   }
 }
@@ -533,15 +529,15 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return Semantics(
       image: photo != null,
       label: photo != null ? S.of(context).profilePhoto : null,
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        // Contacts-style: soft gray, white initials.
+        backgroundColor: const Color(0xFF9EA3AE),
+        foregroundColor: Colors.white,
         foregroundImage: photo == null
             ? null
             : ResizeImage(
@@ -550,7 +546,7 @@ class ProfileAvatar extends StatelessWidget {
                 policy: ResizeImagePolicy.fit,
               ),
         child: profile.initials.isEmpty
-            ? Icon(Icons.person_rounded, size: radius * 1.05)
+            ? Icon(CupertinoIcons.person_fill, size: radius * 1.05)
             : Text(
                 profile.initials,
                 style: TextStyle(

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class SemestersScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(s.semesters),
             Text(
@@ -55,7 +56,7 @@ class SemestersScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Space.s16, Space.s8, Space.s16, 32),
         children: [
           if (active == null)
-            EmptyHint(s.noActiveSemester, icon: Icons.school_outlined)
+            EmptyHint(s.noActiveSemester, icon: CupertinoIcons.book)
           else
             _ActiveSemesterCard(
               semester: active,
@@ -66,7 +67,7 @@ class SemestersScreen extends ConsumerWidget {
             ),
           SectionHeader(s.previousSemesters),
           if (archived.isEmpty)
-            EmptyHint(s.noArchivedSemesters, icon: Icons.inventory_2_outlined)
+            EmptyHint(s.noArchivedSemesters, icon: CupertinoIcons.archivebox)
           else
             for (final sem in archived)
               Padding(
@@ -79,7 +80,7 @@ class SemestersScreen extends ConsumerWidget {
           const SizedBox(height: Space.s16),
           FilledButton.icon(
             onPressed: newSemester,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(CupertinoIcons.add),
             label: Text(s.newSemester),
           ),
         ],
@@ -158,7 +159,7 @@ class _ActiveSemesterCard extends StatelessWidget {
               IconButton(
                 tooltip: s.editSemester,
                 visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.edit_outlined, color: onC),
+                icon: Icon(CupertinoIcons.pencil, color: onC),
                 onPressed: onEdit,
               ),
             ],
@@ -180,7 +181,7 @@ class _ActiveSemesterCard extends StatelessWidget {
               side: BorderSide.none,
             ),
             onPressed: onEnd,
-            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+            icon: const Icon(CupertinoIcons.archivebox, size: 18),
             label: Text(s.endSemester),
           ),
         ],
@@ -285,7 +286,7 @@ class _EndSemesterDialogState extends State<_EndSemesterDialog> {
       icon: CircleAvatar(
         radius: 24,
         backgroundColor: colors.overdueBg,
-        child: Icon(Icons.inventory_2_outlined, color: colors.overdueFg),
+        child: Icon(CupertinoIcons.archivebox, color: colors.overdueFg),
       ),
       title: Text(s.endSemesterTitle, textAlign: TextAlign.center),
       content: Form(

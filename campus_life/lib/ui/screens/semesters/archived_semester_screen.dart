@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,7 +36,7 @@ class ArchivedSemesterScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(semester.title, overflow: TextOverflow.ellipsis),
             Text(
@@ -137,7 +138,7 @@ class ArchivedSemesterScreen extends ConsumerWidget {
           ),
           SectionHeader(s.courses),
           if (courses.isEmpty)
-            EmptyHint(s.noCourses, icon: Icons.menu_book_outlined)
+            EmptyHint(s.noCourses, icon: CupertinoIcons.book)
           else
             for (final c in courses)
               Padding(

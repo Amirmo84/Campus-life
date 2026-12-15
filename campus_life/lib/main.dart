@@ -13,6 +13,7 @@ import 'ui/screens/lock/lock_screen.dart';
 import 'ui/screens/onboarding/onboarding_screen.dart';
 import 'ui/screens/onboarding/splash_screen.dart';
 import 'ui/shell.dart';
+import 'ui/widgets/apple.dart';
 
 /// Start-up, in three stages:
 /// 1. The native splash (logo on the app background) stays up while the
@@ -136,12 +137,13 @@ class _SplashApp extends StatelessWidget {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    final fa = (settings[SettingKeys.locale] ?? 'fa') == 'fa';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(fa: fa),
+      darkTheme: AppTheme.dark(fa: fa),
       themeMode: mode,
-      locale: Locale(settings[SettingKeys.locale] ?? 'fa'),
+      locale: Locale(fa ? 'fa' : 'en'),
       supportedLocales: const [Locale('fa'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const SplashScreen(),
@@ -156,15 +158,20 @@ class CampusLifeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Keep scheduled reminders in step with the data while the app runs.
     ref.listen(reminderSchedulerProvider, (_, _) {});
+    final locale = ref.watch(localeProvider);
+    final fa = locale.languageCode == 'fa';
     return MaterialApp(
       title: 'CampusLife',
       navigatorKey: appNavigatorKey,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(fa: fa),
+      darkTheme: AppTheme.dark(fa: fa),
       themeMode: ref.watch(themeModeProvider),
+      // Light/dark eases over rather than flashing.
+      themeAnimationDuration: const Duration(milliseconds: 350),
+      scrollBehavior: const AppScrollBehavior(),
       // 'fa' → RTL layout automatically; 'en' → LTR.
-      locale: ref.watch(localeProvider),
+      locale: locale,
       supportedLocales: const [Locale('fa'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // With a PIN set, the app opens on the lock screen, above the home

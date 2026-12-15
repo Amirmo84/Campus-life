@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,7 +56,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(s.searchTitle),
             Text(
@@ -80,7 +81,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 hintText: s.searchHint,
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(CupertinoIcons.search),
                 suffixIcon: _query.text.isEmpty
                     ? null
                     : IconButton(
@@ -106,9 +107,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           Expanded(
             child: _query.text.trim().isEmpty
-                ? _Hint(s.searchEmptyHint, Icons.search_rounded)
+                ? _Hint(s.searchEmptyHint, CupertinoIcons.search)
                 : shown.isEmpty
-                ? _Hint(s.noResults, Icons.search_off_rounded)
+                ? _Hint(s.noResults, CupertinoIcons.search)
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     itemCount: shown.length,

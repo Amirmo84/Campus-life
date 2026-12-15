@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import '../../data/database.dart';
 import '../../domain/assignment_status.dart';
 import '../../providers.dart';
 import '../shell.dart';
+import '../widgets/apple.dart';
 import '../widgets/common.dart';
 import 'course_details/course_details_screen.dart';
 import 'notifications/notifications_screen.dart';
@@ -21,29 +23,43 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = S.of(context);
     final semesterAsync = ref.watch(activeSemesterProvider);
     final semester = semesterAsync.value;
     // For quick add's course step (watched so it's loaded when tapped).
     final courses = ref.watch(coursesProvider).value ?? const <Course>[];
-    return Scaffold(
-      floatingActionButton: semester == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'quick-add',
-              onPressed: () =>
-                  showQuickAdd(context, semester: semester, courses: courses),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(S.of(context).quickAdd),
-            ),
-      body: SafeArea(
-        child: semesterAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (semester) => semester == null
-              ? const _WelcomeEmptyState()
-              : _DashboardBody(semester: semester, onOpenTab: onOpenTab),
+    final firstName = ref.watch(profileProvider).value?.firstName;
+
+    if (semester == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: semesterAsync.isLoading
+              ? const Center(child: CupertinoActivityIndicator())
+              : semesterAsync.hasError
+              ? Center(child: Text('${semesterAsync.error}'))
+              : const _WelcomeEmptyState(),
         ),
+      );
+    }
+    return LargeTitlePage(
+      title: firstName == null ? s.hello : s.helloName(firstName),
+      actions: [
+        CircleGlyphButton(
+          tooltip: s.searchTitle,
+          icon: CupertinoIcons.search,
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+        ),
+        const _NotificationsBell(),
+      ],
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'quick-add',
+        onPressed: () =>
+            showQuickAdd(context, semester: semester, courses: courses),
+        icon: const Icon(CupertinoIcons.add),
+        label: Text(s.quickAdd),
       ),
+      slivers: [_DashboardBody(semester: semester, onOpenTab: onOpenTab)],
     );
   }
 }
@@ -79,7 +95,7 @@ class _WelcomeEmptyState extends StatelessWidget {
             const SizedBox(height: Space.s32),
             FilledButton.icon(
               onPressed: () => showSemesterSheet(context),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(CupertinoIcons.add),
               label: Text(s.createSemester),
             ),
           ],
@@ -99,12 +115,12 @@ class _DashboardBody extends ConsumerWidget {
     final s = S.of(context);
     final fa = s.isFa;
     final theme = Theme.of(context);
+    final c = context.appColors;
     final now = DateTime.now();
 
     final sessions = ref.watch(sessionsProvider).value ?? const [];
     final assignments = ref.watch(assignmentsProvider).value ?? const [];
     final exams = ref.watch(examsProvider).value ?? const [];
-    final firstName = ref.watch(profileProvider).value?.firstName;
 
     final today = Dates.persianWeekday(now);
     final todaySessions = sessions
@@ -116,197 +132,266 @@ class _DashboardBody extends ConsumerWidget {
         .take(3)
         .toList();
 
-    return ListView(
-      // Bottom room so the quick-add button never covers the last card.
-      padding: const EdgeInsets.fromLTRB(Space.s16, Space.s16, Space.s16, 96),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                firstName == null ? s.hello : s.helloName(firstName),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        Space.s16,
+        0,
+        Space.s16,
+        bottomClearance(context),
+      ),
+      sliver: SliverList.list(
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: Space.s4,
+              bottom: Space.s16,
+            ),
+            child: Text(
+              '${Dates.fullDate(now, fa)} • ${semester.title}',
+              style: theme.textTheme.bodyMedium?.copyWith(color: c.label2),
+            ),
+          ),
+          Row(
+            children: [
+              _StatTile(
+                icon: CupertinoIcons.chart_bar_alt_fill,
+                color: const Color(0xFF5856D6),
+                label: s.gpa,
+                value: semester.gpa == null
+                    ? '—'
+                    : Dates.digits(semester.gpa!.toStringAsFixed(2), fa),
               ),
-            ),
-            IconButton(
-              tooltip: s.searchTitle,
-              icon: const Icon(Icons.search_rounded),
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
-            ),
-            const _NotificationsBell(),
-          ],
-        ),
-        const SizedBox(height: Space.s4),
-        Text(
-          '${Dates.fullDate(now, fa)} • ${semester.title}',
-          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: Space.s20),
-        Row(
-          children: [
-            _StatTile(
-              label: s.gpa,
-              value: semester.gpa == null
-                  ? '—'
-                  : Dates.digits(semester.gpa!.toStringAsFixed(2), fa),
-            ),
-            const SizedBox(width: Space.s8),
-            _StatTile(
-              label: s.currentCredits,
-              value: Dates.digits(s.credits(semester.totalCredits), fa),
-            ),
-            const SizedBox(width: Space.s8),
-            _StatTile(
-              label: s.activeAssignments,
-              value: Dates.digits(s.tasks(active.length), fa),
-            ),
-          ],
-        ),
+              const SizedBox(width: 10),
+              _StatTile(
+                icon: CupertinoIcons.square_stack_3d_up_fill,
+                color: theme.colorScheme.primary,
+                label: s.currentCredits,
+                value: Dates.digits(s.credits(semester.totalCredits), fa),
+              ),
+              const SizedBox(width: 10),
+              _StatTile(
+                icon: CupertinoIcons.checkmark_seal_fill,
+                color: const Color(0xFFFF9500),
+                label: s.activeAssignments,
+                value: Dates.digits(s.tasks(active.length), fa),
+              ),
+            ],
+          ),
 
-        // Today's classes
-        SectionHeader(
-          s.todayClasses,
-          action: s.seeAll,
-          onAction: () => onOpenTab(Tabs.timetable),
-        ),
-        if (todaySessions.isEmpty)
-          EmptyHint(s.noClassesToday, icon: Icons.event_available_outlined)
-        else
-          for (final x in todaySessions)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s8),
-              child: AccentCard(
-                accent: colorFromHex(x.course.colorHex),
-                onTap: () => CourseDetailsScreen.open(context, x.course.id),
-                child: Row(
-                  children: [
-                    Text(
-                      Dates.digits(x.session.startTime, fa),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(width: Space.s16),
-                    Expanded(
-                      child: Column(
+          // Today's classes
+          SectionHeader(
+            s.todayClasses,
+            action: s.seeAll,
+            onAction: () => onOpenTab(Tabs.timetable),
+          ),
+          if (todaySessions.isEmpty)
+            EmptyHint(s.noClassesToday, icon: CupertinoIcons.sun_max)
+          else
+            for (final x in todaySessions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s8),
+                child: AccentCard(
+                  accent: colorFromHex(x.course.colorHex),
+                  onTap: () => CourseDetailsScreen.open(context, x.course.id),
+                  child: Row(
+                    children: [
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            x.course.title,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            Dates.digits(x.session.startTime, fa),
+                            style: theme.textTheme.titleSmall,
                           ),
                           Text(
-                            [
-                              for (final p in [
-                                x.session.classroom,
-                                x.course.instructor,
-                              ])
-                                if (p.isNotEmpty) p,
-                            ].join(' • '),
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                            Dates.digits(x.session.endTime, fa),
+                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-        // Deadlines
-        SectionHeader(
-          s.deadlines,
-          action: s.seeAll,
-          onAction: () => onOpenTab(Tabs.courses),
-        ),
-        if (active.isEmpty)
-          EmptyHint(s.noDeadlines, icon: Icons.task_alt_rounded)
-        else
-          for (final a in active.take(5))
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s8),
-              child: _AssignmentTile(view: a, now: now),
-            ),
-
-        // Exams
-        SectionHeader(s.upcomingExams),
-        if (upcomingExams.isEmpty)
-          EmptyHint(s.noExams, icon: Icons.school_outlined)
-        else
-          for (final e in upcomingExams)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s8),
-              child: AccentCard(
-                accent: theme.colorScheme.tertiary,
-                onTap: () => CourseDetailsScreen.open(
-                  context,
-                  e.course.id,
-                  tab: CourseDetailsScreen.examsTab,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${s.examLabel(e.exam.examType, e.exam.title)} ${e.course.title}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: Space.s4),
-                    Text(
-                      [
-                        Dates.dayMonth(e.exam.examDate, fa),
-                        if (e.exam.classroom.isNotEmpty) e.exam.classroom,
-                        Dates.digits(
-                          s.daysLeft(Dates.daysUntil(e.exam.examDate, now)),
-                          fa,
+                      const SizedBox(width: Space.s16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              x.course.title,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              [
+                                for (final p in [
+                                  x.session.classroom,
+                                  x.course.instructor,
+                                ])
+                                  if (p.isNotEmpty) p,
+                              ].join(' • '),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                      ].join(' • '),
-                      style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-      ],
+
+          // Deadlines
+          SectionHeader(
+            s.deadlines,
+            action: s.seeAll,
+            onAction: () => onOpenTab(Tabs.courses),
+          ),
+          if (active.isEmpty)
+            EmptyHint(s.noDeadlines, icon: CupertinoIcons.checkmark_circle)
+          else
+            for (final a in active.take(5))
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s8),
+                child: _AssignmentTile(view: a, now: now),
+              ),
+
+          // Exams
+          SectionHeader(s.upcomingExams),
+          if (upcomingExams.isEmpty)
+            EmptyHint(s.noExams, icon: CupertinoIcons.book)
+          else
+            for (final e in upcomingExams)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s8),
+                child: AccentCard(
+                  accent: colorFromHex(e.course.colorHex),
+                  onTap: () => CourseDetailsScreen.open(
+                    context,
+                    e.course.id,
+                    tab: CourseDetailsScreen.examsTab,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${s.examLabel(e.exam.examType, e.exam.title)} ${e.course.title}',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              [
+                                Dates.dayMonth(e.exam.examDate, fa),
+                                if (e.exam.classroom.isNotEmpty)
+                                  e.exam.classroom,
+                              ].join(' • '),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: Space.s12),
+                      _Countdown(
+                        days: Dates.daysUntil(e.exam.examDate, now),
+                        color: colorFromHex(e.course.colorHex),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
     );
   }
 }
 
+/// Days to go, large, in the course's tint.
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.days, required this.color});
+  final int days;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final text = Theme.of(context).textTheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: ShapeDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(Radii.md),
+        ),
+      ),
+      child: days <= 0
+          ? Text(
+              s.daysLeft(days),
+              style: text.titleSmall?.copyWith(color: color),
+            )
+          : Column(
+              children: [
+                Text(
+                  Dates.digits(days, s.isFa),
+                  style: text.headlineSmall?.copyWith(
+                    color: color,
+                    height: 1.1,
+                  ),
+                ),
+                Text(
+                  s.daysUnit(days),
+                  style: text.labelSmall?.copyWith(color: color),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// A small summary card: tinted glyph, the figure, its label.
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
+  const _StatTile({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+  final IconData icon;
+  final Color color;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final c = context.appColors;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(Space.s12),
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(Radii.lg),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+        decoration: ShapeDecoration(
+          color: c.cell,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(Radii.lg),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: Space.s12),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: Space.s4),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: scheme.onPrimaryContainer,
-              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(color: c.label2),
             ),
           ],
         ),
@@ -344,9 +429,10 @@ class _AssignmentTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   a.title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
+              const SizedBox(width: Space.s8),
               StatusChip(status),
             ],
           ),
@@ -361,9 +447,7 @@ class _AssignmentTile extends StatelessWidget {
                   fa,
                 ),
             ].join(' • '),
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
@@ -387,14 +471,16 @@ class _NotificationsBell extends ConsumerWidget {
         : (ref.watch(notificationLogProvider).value ?? const [])
               .where((n) => n.fireAt.isAfter(now) && n.fireAt.isBefore(soon))
               .length;
-    return IconButton(
+    return CircleGlyphButton(
       tooltip: s.notificationsTitle,
+      icon: CupertinoIcons.bell,
       onPressed: () => Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const NotificationsScreen())),
-      icon: Badge(
+      badge: (glyph) => Badge(
         isLabelVisible: count > 0,
+        offset: const Offset(10, -10),
         label: Text(Dates.digits(count, s.isFa)),
-        child: const Icon(Icons.notifications_outlined),
+        child: glyph,
       ),
     );
   }

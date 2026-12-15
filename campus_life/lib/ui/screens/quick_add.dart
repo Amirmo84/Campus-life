@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/strings.dart';
@@ -12,6 +13,7 @@ import 'course_details/projects_tab.dart';
 import 'course_form_sheet.dart';
 import 'events/event_form_sheet.dart';
 import 'timetable/session_form_sheet.dart';
+import '../widgets/apple.dart';
 
 /// What the dashboard's quick-add button can create (Product Overview
 /// §3.1: "shortcuts for quickly recording a new activity").
@@ -24,10 +26,10 @@ Future<void> showQuickAdd(
   required Semester semester,
   required List<Course> courses,
 }) async {
-  final kind = await showModalBottomSheet<QuickAddKind>(
-    context: context,
-    showDragHandle: true,
-    builder: (_) => _QuickAddSheet(hasCourses: courses.isNotEmpty),
+  final kind = await showAppSheet<QuickAddKind>(
+    context,
+    (_) => _QuickAddSheet(hasCourses: courses.isNotEmpty),
+    scrollControlled: false,
   );
   if (kind == null || !context.mounted) return;
 
@@ -38,11 +40,9 @@ Future<void> showQuickAdd(
           QuickAddKind.project) {
     course = courses.length == 1
         ? courses.single
-        : await showModalBottomSheet<Course>(
-            context: context,
-            showDragHandle: true,
-            isScrollControlled: true,
-            builder: (_) => _CoursePicker(courses: courses),
+        : await showAppSheet<Course>(
+            context,
+            (_) => _CoursePicker(courses: courses),
           );
     if (course == null || !context.mounted) return;
   }
@@ -67,21 +67,20 @@ class _QuickAddSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     Widget tile(
       QuickAddKind kind,
       IconData icon,
+      Color color,
       String label, {
       bool needsCourse = false,
     }) {
       final enabled = !needsCourse || hasCourses;
       return ListTile(
         enabled: enabled,
-        leading: CircleAvatar(
-          backgroundColor: scheme.primaryContainer,
-          foregroundColor: scheme.onPrimaryContainer,
-          child: Icon(icon, size: 20),
+        leading: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: IconBadge(icon, color: color),
         ),
         title: Text(label),
         subtitle: enabled ? null : Text(s.addCourseFirst),
@@ -91,50 +90,71 @@ class _QuickAddSheet extends StatelessWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.s24,
-                0,
-                Space.s24,
-                Space.s8,
-              ),
+              padding: const EdgeInsetsDirectional.only(start: Space.s4),
               child: Text(
                 s.quickAdd,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-            tile(
-              QuickAddKind.assignment,
-              Icons.assignment_outlined,
-              s.addAssignment,
-              needsCourse: true,
+            GroupedSection(
+              padding: const EdgeInsets.only(top: Space.s16),
+              dividerIndent: 60,
+              children: [
+                tile(
+                  QuickAddKind.assignment,
+                  CupertinoIcons.doc_text_fill,
+                  const Color(0xFFFF9500),
+                  s.addAssignment,
+                  needsCourse: true,
+                ),
+                tile(
+                  QuickAddKind.exam,
+                  CupertinoIcons.pencil_outline,
+                  const Color(0xFF5856D6),
+                  s.addExam,
+                  needsCourse: true,
+                ),
+                tile(
+                  QuickAddKind.project,
+                  CupertinoIcons.square_stack_3d_up_fill,
+                  const Color(0xFF30B0C7),
+                  s.addProject,
+                  needsCourse: true,
+                ),
+                tile(
+                  QuickAddKind.session,
+                  CupertinoIcons.clock_fill,
+                  const Color(0xFF007AFF),
+                  s.addSession,
+                  needsCourse: true,
+                ),
+              ],
             ),
-            tile(
-              QuickAddKind.exam,
-              Icons.quiz_outlined,
-              s.addExam,
-              needsCourse: true,
+            GroupedSection(
+              padding: const EdgeInsets.only(top: Space.s16),
+              dividerIndent: 60,
+              children: [
+                tile(
+                  QuickAddKind.event,
+                  CupertinoIcons.sparkles,
+                  const Color(0xFFFF2D55),
+                  s.addEvent,
+                ),
+                tile(
+                  QuickAddKind.course,
+                  CupertinoIcons.book_fill,
+                  const Color(0xFF34C759),
+                  s.addCourse,
+                ),
+              ],
             ),
-            tile(
-              QuickAddKind.project,
-              Icons.account_tree_outlined,
-              s.addProject,
-              needsCourse: true,
-            ),
-            tile(
-              QuickAddKind.session,
-              Icons.schedule_rounded,
-              s.addSession,
-              needsCourse: true,
-            ),
-            tile(QuickAddKind.event, Icons.event_outlined, s.addEvent),
-            tile(QuickAddKind.course, Icons.menu_book_outlined, s.addCourse),
-            const SizedBox(height: Space.s8),
+            const SizedBox(height: Space.s16),
           ],
         ),
       ),
@@ -159,29 +179,43 @@ class _CoursePicker extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              Space.s24,
+              Space.s20,
               0,
-              Space.s24,
-              Space.s8,
+              Space.s20,
+              Space.s4,
             ),
             child: Text(
               s.whichCourse,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
-          for (final c in courses)
-            ListTile(
-              leading: CircleAvatar(
-                radius: 8,
-                backgroundColor: colorFromHex(c.colorHex),
-              ),
-              title: Text(c.title),
-              subtitle: c.code.isEmpty
-                  ? null
-                  : Text(c.code, style: TextStyle(color: muted)),
-              onTap: () => Navigator.pop(context, c),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.s16,
+              0,
+              Space.s16,
+              Space.s24,
             ),
+            child: GroupedSection(
+              padding: const EdgeInsets.only(top: Space.s8),
+              dividerIndent: 52,
+              children: [
+                for (final c in courses)
+                  ListTile(
+                    leading: CircleAvatar(
+                      radius: 7,
+                      backgroundColor: colorFromHex(c.colorHex),
+                    ),
+                    minLeadingWidth: 22,
+                    title: Text(c.title),
+                    subtitle: c.code.isEmpty
+                        ? null
+                        : Text(c.code, style: TextStyle(color: muted)),
+                    onTap: () => Navigator.pop(context, c),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

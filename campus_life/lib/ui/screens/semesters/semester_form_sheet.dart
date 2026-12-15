@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -160,7 +161,7 @@ class _DateBox extends StatelessWidget {
         labelText: label,
         errorText: error,
         errorMaxLines: 2,
-        suffixIcon: const Icon(Icons.event_rounded),
+        suffixIcon: const Icon(CupertinoIcons.calendar),
       ),
       child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
     ),

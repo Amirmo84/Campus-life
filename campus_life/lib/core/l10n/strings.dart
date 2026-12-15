@@ -44,6 +44,9 @@ class S {
   String daysLeft(int n) =>
       n <= 0 ? _t('امروز', 'Today') : _t('$n روز مانده', '$n days left');
 
+  /// The unit under a countdown figure.
+  String daysUnit(int n) => n == 1 ? _t('روز', 'day') : _t('روز', 'days');
+
   // Empty state / semester
   String get welcomeTitle =>
       _t('به CampusLife خوش آمدید', 'Welcome to CampusLife');

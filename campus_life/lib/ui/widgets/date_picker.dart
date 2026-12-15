@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,7 +178,7 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
                   IconButton(
                     tooltip: s.today,
                     color: scheme.onPrimaryContainer,
-                    icon: const Icon(Icons.today_rounded),
+                    icon: const Icon(CupertinoIcons.calendar_today),
                     onPressed: _allowed(today)
                         ? () => setState(() {
                             _selected = today;

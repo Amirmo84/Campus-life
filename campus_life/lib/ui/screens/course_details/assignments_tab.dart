@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,7 @@ import '../../../domain/assignment_status.dart';
 import '../../../providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/forms.dart';
+import '../../widgets/apple.dart';
 
 class AssignmentsTab extends ConsumerWidget {
   const AssignmentsTab({super.key, required this.course});
@@ -27,7 +29,7 @@ class AssignmentsTab extends ConsumerWidget {
         heroTag: 'add-assignment',
         onPressed: () =>
             showFormSheet(context, AssignmentFormSheet(courseId: course.id)),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(CupertinoIcons.add),
         label: Text(s.addAssignment),
       ),
       body: list.isEmpty
@@ -36,7 +38,7 @@ class AssignmentsTab extends ConsumerWidget {
                 padding: const EdgeInsets.all(Space.s16),
                 child: EmptyHint(
                   s.noAssignments,
-                  icon: Icons.assignment_outlined,
+                  icon: CupertinoIcons.doc_text,
                 ),
               ),
             )
@@ -201,9 +203,9 @@ class _AssignmentCardState extends ConsumerState<AssignmentCard> {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: s.addChecklistItem,
-                prefixIcon: const Icon(Icons.add_rounded, size: 20),
+                prefixIcon: const Icon(CupertinoIcons.add, size: 20),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.keyboard_return_rounded, size: 20),
+                  icon: const Icon(CupertinoIcons.return_icon, size: 20),
                   onPressed: _addItem,
                 ),
               ),
@@ -224,14 +226,14 @@ class _AssignmentCardState extends ConsumerState<AssignmentCard> {
                     context,
                     ExtendDeadlineSheet(assignment: a),
                   ),
-                  icon: const Icon(Icons.update_rounded, size: 18),
+                  icon: const Icon(CupertinoIcons.calendar_badge_plus, size: 18),
                   label: Text(s.extendDeadline),
                 ),
               FilledButton.tonalIcon(
                 onPressed: () =>
                     db.setAssignmentCompleted(a.id, !a.isCompleted),
                 icon: Icon(
-                  a.isCompleted ? Icons.undo_rounded : Icons.check_rounded,
+                  a.isCompleted ? CupertinoIcons.arrow_uturn_left : CupertinoIcons.checkmark,
                   size: 18,
                 ),
                 label: Text(a.isCompleted ? s.reopen : s.markComplete),
@@ -498,14 +500,12 @@ class _ExtensionHistoryLink extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           foregroundColor: context.appColors.extendedFg,
         ),
-        onPressed: () => showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          isScrollControlled: true,
-          builder: (_) =>
+        onPressed: () => showAppSheet<void>(
+          context,
+          (_) =>
               ExtensionHistorySheet(assignment: assignment, history: history),
         ),
-        icon: const Icon(Icons.history_rounded, size: 18),
+        icon: const Icon(CupertinoIcons.arrow_counterclockwise, size: 18),
         label: Text(Dates.digits(s.extensionHistory(history.length), s.isFa)),
       ),
     );

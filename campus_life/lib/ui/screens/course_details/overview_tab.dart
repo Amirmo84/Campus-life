@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,21 +48,21 @@ class OverviewTab extends ConsumerWidget {
             child: Column(
               children: [
                 if (course.code.isNotEmpty)
-                  _InfoRow(Icons.tag_rounded, s.courseCode, course.code),
+                  _InfoRow(CupertinoIcons.number, s.courseCode, course.code),
                 if (course.instructor.isNotEmpty)
                   _InfoRow(
-                    Icons.person_outline_rounded,
+                    CupertinoIcons.person,
                     s.instructor,
                     course.instructor,
                   ),
                 _InfoRow(
-                  Icons.school_outlined,
+                  CupertinoIcons.book,
                   s.creditsLabel,
                   Dates.digits(s.credits(course.credits), fa),
                 ),
                 if (course.defaultRoom != null)
                   _InfoRow(
-                    Icons.meeting_room_outlined,
+                    CupertinoIcons.location,
                     s.room,
                     course.defaultRoom!,
                   ),
@@ -75,7 +76,7 @@ class OverviewTab extends ConsumerWidget {
         Row(
           children: [
             _SummaryTile(
-              icon: Icons.assignment_outlined,
+              icon: CupertinoIcons.doc_text,
               label: s.tabAssignments,
               value: Dates.digits(
                 s.activeOf(activeAssignments, assignments.length),
@@ -85,14 +86,14 @@ class OverviewTab extends ConsumerWidget {
             ),
             const SizedBox(width: Space.s8),
             _SummaryTile(
-              icon: Icons.account_tree_outlined,
+              icon: CupertinoIcons.square_stack_3d_down_right,
               label: s.tabProjects,
               value: Dates.digits(projects.length, fa),
               onTap: () => goTo(CourseDetailsScreen.projectsTab),
             ),
             const SizedBox(width: Space.s8),
             _SummaryTile(
-              icon: Icons.quiz_outlined,
+              icon: CupertinoIcons.question_square,
               label: s.nextExam,
               value: nextExam == null
                   ? '—'
@@ -105,7 +106,7 @@ class OverviewTab extends ConsumerWidget {
         // Weekly sessions
         SectionHeader(s.weeklySessions),
         if (sessions.isEmpty)
-          EmptyHint(s.noSessionsForCourse, icon: Icons.view_week_outlined)
+          EmptyHint(s.noSessionsForCourse, icon: CupertinoIcons.square_grid_2x2)
         else
           Card(
             child: Column(
@@ -113,7 +114,7 @@ class OverviewTab extends ConsumerWidget {
                 for (final x in sessions)
                   ListTile(
                     leading: Icon(
-                      Icons.schedule_rounded,
+                      CupertinoIcons.clock,
                       color: colorFromHex(course.colorHex),
                     ),
                     title: Text(Dates.weekdayName(x.session.dayOfWeek, fa)),
